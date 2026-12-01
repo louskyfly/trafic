@@ -1,0 +1,2844 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trafic">
+<meta name="theme-color" content="#151b1d">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="Trafic — un jeu de gestion de circulation vu du dessus : trace routes, ponts et viaducs pour une ville qui grandit.">
+<title>Trafic — la ville en mouvement</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --ink:#f4f1e6; --muted:#a6afa8; --dim:#7d8781;
+  --acc:#ffc857; --acc-ink:#2a210d;
+  --good:#83d99b; --warn:#ffc857; --bad:#ff7d6b;
+  --panel:rgba(20,25,26,.86); --panel2:rgba(31,38,38,.92);
+  --line:rgba(255,255,255,.12); --line2:rgba(255,255,255,.07);
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",Roboto,system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#111719;color:var(--ink);
+  font-family:var(--font);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  overscroll-behavior:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+b,strong{font-weight:800}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+
+/* ---------------- HUD haut ---------------- */
+#hud{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;flex-direction:column;gap:9px;
+  padding:calc(10px + var(--sat)) calc(14px + var(--sar)) 0 calc(14px + var(--sal));pointer-events:none}
+.top{display:flex;align-items:flex-start;gap:14px;min-height:46px}
+.brand{display:flex;align-items:center;gap:10px;flex:0 0 auto;
+  background:linear-gradient(180deg,rgba(32,39,39,.9),rgba(17,22,23,.92));border:1px solid var(--line);
+  border-radius:15px;padding:7px 13px 7px 8px;box-shadow:0 8px 24px #0007;pointer-events:auto}
+.brand .mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(160deg,#31433e,#1b2725);
+  display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px #ffffff14}
+.brand .mark svg{width:24px;height:24px}
+.brand b{display:block;font-size:13.5px;letter-spacing:.22em;line-height:1.15}
+.brandText{min-width:122px}
+.brandText .phase{display:block;font-size:10.5px;color:var(--muted);line-height:1.2;margin-top:1px;letter-spacing:.03em}
+.brandObj{display:flex;align-items:center;gap:7px;margin-top:3px}
+.brandObj #objLabel{font-size:9.5px;color:#c1c8b9;letter-spacing:.02em;white-space:nowrap}
+.brandObj .bb{width:62px;height:3px;border-radius:3px;background:#ffffff16;overflow:hidden;flex:0 0 auto}
+.brandObj .bb i{display:block;height:100%;width:0%;border-radius:3px;background:linear-gradient(90deg,#ffb84d,#ffd98a);transition:width .5s ease}
+.stats{display:flex;align-items:stretch;gap:7px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:flex;align-items:center;gap:9px;min-height:46px;padding:6px 13px;border-radius:15px;
+  background:linear-gradient(180deg,rgba(32,39,39,.9),rgba(17,22,23,.92));border:1px solid var(--line);
+  box-shadow:0 8px 24px #0007;pointer-events:auto}
+.chip .ci{width:19px;height:19px;display:flex;align-items:center;justify-content:center;color:#cfdbc9;opacity:.85}
+.chip .ci svg{width:19px;height:19px}
+.chip b{display:block;font-size:16px;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.chip small{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-top:3px;white-space:nowrap}
+.chip.flow{gap:10px;min-width:104px;transition:border-color .3s;position:relative;overflow:hidden;padding-bottom:10px}
+.chip.flow .gauge{display:flex;align-items:baseline;gap:1px}
+.fbar{position:absolute;left:11px;right:11px;bottom:5px;height:2px;border-radius:3px;background:#ffffff14;overflow:hidden}
+.fbar i{display:block;height:100%;width:100%;border-radius:3px;background:var(--good);transition:width .45s ease,background .3s}
+.chip.flow.warn .fbar i{background:var(--warn)}
+.chip.flow.bad .fbar i{background:var(--bad)}
+.chip.flow .gauge i{font-style:normal;font-size:10px;color:var(--muted);font-weight:700}
+.chip.flow b{font-size:19px}
+.chip.flow.good{border-color:#83d99b55}
+.chip.flow.good b{color:var(--good)}
+.chip.flow.warn{border-color:#ffc85755}
+.chip.flow.warn b{color:var(--warn)}
+.chip.flow.bad{border-color:#ff7d6b66;animation:pulseBad 1.4s ease-in-out infinite}
+.chip.flow.bad b{color:var(--bad)}
+@keyframes pulseBad{50%{box-shadow:0 0 0 4px #ff7d6b1a,0 8px 24px #0007}}
+.actions{display:flex;gap:7px;pointer-events:auto;margin-left:2px}
+.iconbtn{width:46px;height:46px;border-radius:15px;border:1px solid var(--line);color:var(--ink);
+  background:linear-gradient(180deg,rgba(32,39,39,.9),rgba(17,22,23,.92));box-shadow:0 8px 24px #0007;
+  display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;transition:background .15s,transform .1s}
+.iconbtn:active{transform:scale(.94)}
+.iconbtn:hover{background:var(--panel2)}
+.iconbtn svg{width:20px;height:20px}
+
+.mobileGoal{display:none}
+/* ---------------- Barre d'outils ---------------- */
+#bar{position:fixed;z-index:25;left:50%;bottom:calc(12px + var(--sab));transform:translateX(-50%);
+  display:flex;align-items:center;gap:9px;padding:7px;border-radius:21px;
+  background:linear-gradient(180deg,rgba(34,42,41,.92),rgba(16,21,22,.95));
+  border:1px solid var(--line);box-shadow:0 18px 50px #000a,inset 0 1px 0 #ffffff0d;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);max-width:calc(100vw - 16px)}
+.tools{display:flex;gap:5px}
+.tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  min-width:70px;height:58px;padding:5px 10px;border-radius:15px;color:var(--muted);
+  border:1px solid transparent;transition:background .15s,color .15s,transform .1s}
+.tool .ti{width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.tool svg{width:22px;height:22px}
+.tool .tl{font-size:11.5px;font-weight:750;letter-spacing:.02em}
+.tool .tc{font-size:9.5px;color:var(--dim);font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.tool:hover{background:#ffffff0a;color:var(--ink)}
+.tool.sel{background:var(--acc);color:var(--acc-ink);box-shadow:0 5px 14px #ffc85733}
+.tool.sel .tc{color:#5b4a22}
+.tool.poor .tc{color:var(--bad)}
+.tool:active{transform:scale(.95)}
+.divider{width:1px;height:34px;background:var(--line);flex:0 0 auto}
+.time{display:flex;gap:3px;padding:2px;border-radius:13px;background:#0b0f10aa;border:1px solid var(--line2)}
+.tbtn{min-width:40px;height:48px;border-radius:10px;font-size:12.5px;font-weight:800;color:var(--muted);
+  display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
+.tbtn.sel{background:#ffffff14;color:var(--ink)}
+.tbtn:hover{color:var(--ink)}
+.tbtn.pause svg{width:15px;height:15px}
+
+/* ---------------- Divers HUD ---------------- */
+#tip{position:fixed;z-index:40;left:0;top:0;transform:translate(-50%,-140%);pointer-events:none;display:none;
+  background:#0d1213ee;border:1px solid var(--line);border-radius:10px;padding:6px 10px;
+  font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 8px 20px #0008;color:var(--ink)}
+#tip.bad{color:#ffc0b6;border-color:#ff7d6b55}
+#tip small{font-weight:500;color:var(--muted);margin-left:5px}
+#toasts{position:fixed;z-index:45;left:50%;top:calc(88px + var(--sat));transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none;width:min(92vw,440px)}
+.toast{background:linear-gradient(180deg,rgba(38,46,44,.96),rgba(20,26,26,.97));border:1px solid #ffc8573d;
+  border-radius:13px;padding:9px 15px;display:flex;align-items:center;gap:10px;box-shadow:0 14px 34px #000a;
+  animation:toastIn .3s cubic-bezier(.2,1.3,.4,1),toastOut .4s ease 3.4s forwards;max-width:100%}
+.toast b{display:block;font-size:13px;letter-spacing:.02em}
+.toast span{display:block;font-size:11px;color:var(--muted);margin-top:2px;line-height:1.35}
+.toast .bulb{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc);flex:0 0 auto}
+.toast.alert{border-color:#ff7d6b55}
+.toast.alert .bulb{background:var(--bad);box-shadow:0 0 12px var(--bad)}
+@keyframes toastIn{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-8px)}}
+#portraitTip{display:none;position:fixed;z-index:22;left:50%;transform:translateX(-50%);
+  bottom:calc(94px + var(--sab));padding:6px 12px;border-radius:99px;background:#0d1213cc;
+  border:1px solid var(--line2);font-size:10.5px;color:var(--muted);letter-spacing:.02em;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none;white-space:nowrap}
+@media (orientation:portrait) and (max-width:820px){#portraitTip{display:block}}
+#paused{position:fixed;inset:0;z-index:18;display:none;align-items:center;justify-content:center;flex-direction:column;gap:6px;
+  background:#0a0e0f55;backdrop-filter:blur(1.5px);pointer-events:none;color:var(--ink)}
+#paused.on{display:flex}
+#paused b{font-size:22px;letter-spacing:.22em;text-transform:uppercase}
+#paused span{font-size:12px;color:var(--muted)}
+#menu{position:fixed;z-index:50;right:calc(14px + var(--sar));top:calc(72px + var(--sat));width:224px;
+  background:linear-gradient(180deg,#232c2b,#141a1b);border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 22px 60px #000b;padding:7px;display:none;flex-direction:column;gap:2px}
+#menu.on{display:flex}
+#menu button{display:flex;align-items:center;gap:9px;text-align:left;padding:11px 12px;border-radius:10px;font-size:13px;font-weight:650;color:var(--ink)}
+#menu button:hover{background:#ffffff0d}
+#menu button.danger{color:#ffb6ac}
+#menu .msep{height:1px;background:var(--line2);margin:5px 4px}
+#menu .mhint{font-size:10.5px;color:var(--dim);padding:4px 12px 6px;line-height:1.4}
+
+/* ---------------- Feuilles / intro ---------------- */
+.sheet{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(90% 90% at 50% 0%,#28302bcc 0%,#0a0e0fdd 65%,#070a0bee 100%);
+  backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+.sheet.on{display:flex}
+.card{width:min(720px,94vw);border-radius:26px;border:1px solid #ffffff1c;
+  background:linear-gradient(165deg,rgba(46,56,52,.98),rgba(18,24,24,.99) 62%,rgba(14,19,20,1));
+  box-shadow:0 40px 100px #000c,inset 0 1px 0 #ffffff12;padding:30px 32px 26px;position:relative}
+.card .eyebrow{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--acc);font-weight:800}
+.card h1{margin:6px 0 6px;font-size:clamp(42px,6.4vw,66px);line-height:.92;letter-spacing:.13em;font-weight:900;
+  background:linear-gradient(180deg,#fff9e9 30%,#d8d0b8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card .lead{margin:0 0 20px;font-size:14.5px;line-height:1.55;color:#d6d8ce;max-width:520px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0 0 18px}
+.step{background:#ffffff08;border:1px solid var(--line2);border-radius:14px;padding:12px 13px 13px;position:relative;min-height:96px}
+.step .n{position:absolute;right:10px;top:8px;font-size:11px;font-weight:800;color:#ffffff22;letter-spacing:.1em}
+.step svg{width:25px;height:25px;color:var(--acc);margin-bottom:9px}
+.step b{display:block;font-size:12.5px;margin-bottom:3px}
+.step small{display:block;font-size:10.5px;line-height:1.4;color:var(--muted)}
+.goalbox{display:flex;align-items:center;gap:12px;background:#ffc8570f;border:1px solid #ffc85730;border-radius:13px;
+  padding:11px 14px;margin-bottom:18px}
+.goalbox .gdot{width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 14px var(--acc);flex:0 0 auto}
+.goalbox b{font-size:12.5px}
+.goalbox span{font-size:11px;color:var(--muted);display:block;margin-top:2px;line-height:1.35}
+.playbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:54px;border-radius:15px;
+  background:linear-gradient(180deg,#ffd479,#ffbe3f);color:#2b210c;font-size:15px;font-weight:900;letter-spacing:.06em;
+  box-shadow:0 12px 30px #ffc8572e,inset 0 1px 0 #fff8;transition:transform .12s,filter .15s}
+.playbtn:hover{filter:brightness(1.05)}
+.playbtn:active{transform:scale(.985)}
+.card .tiny{margin:12px 0 0;text-align:center;font-size:10.5px;color:var(--dim);letter-spacing:.03em}
+.closeX{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:50%;background:#ffffff10;
+  display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--muted)}
+.closeX:hover{background:#ffffff1c;color:var(--ink)}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px}
+.rules h3{margin:0 0 7px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.rules p,.rules li{font-size:12px;line-height:1.55;color:#c7ccc3;margin:0 0 5px}
+.rules ul{margin:0;padding-left:16px}
+.costline{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;padding:5px 0;border-bottom:1px solid var(--line2);color:#c7ccc3}
+.costline b{color:var(--ink);font-variant-numeric:tabular-nums}
+.card h2{margin:0 0 4px;font-size:22px;letter-spacing:.02em}
+.card .sub2{margin:0 0 18px;color:var(--muted);font-size:12.5px;line-height:1.5}
+.modalbtns{display:flex;gap:9px;margin-top:20px}
+.modalbtns button{flex:1;height:46px;border-radius:12px;font-weight:800;font-size:13px;background:#ffffff0f;border:1px solid var(--line);color:var(--ink)}
+.modalbtns button.main{background:var(--acc);border-color:transparent;color:var(--acc-ink)}
+.modalbtns button.danger{background:#ff7d6b;border-color:transparent;color:#2d0d09}
+@media (max-width:820px){
+  .how{grid-template-columns:1fr}
+  .step{min-height:0;display:flex;align-items:center;gap:10px}
+  .step svg{margin:0;flex:0 0 auto}
+  .step .n{display:none}
+  .rules{grid-template-columns:1fr}
+  .brand b{letter-spacing:.14em}
+  .brandText .phase{display:none}
+  .brandText{min-width:98px}
+  .brandObj #objLabel{font-size:9px}
+  .chip small{display:none}
+  .chip{min-height:42px;padding:5px 11px;gap:7px}
+  .chip b{font-size:14px}
+  .chip.flow{min-width:82px}
+  .chip.flow b{font-size:16px}
+  .actionbtn,.iconbtn{width:42px;height:42px;border-radius:13px}
+  .tool{min-width:56px;padding:4px 7px}
+  .tool .tl{font-size:10.5px}
+  .tool .tc{font-size:8.5px}
+  .tbtn{min-width:33px;height:44px}
+  .card{padding:24px 20px 20px}
+  #toasts{top:calc(84px + var(--sat))}
+}
+@media (max-width:560px){
+  .top{gap:7px}
+  .brand{padding:5px 9px 5px 6px}
+  .brand .mark{width:30px;height:30px;border-radius:8px}
+  .brand .mark svg{width:19px;height:19px}
+  .brandText{display:none}
+  .stats{gap:4px}
+  .chip{padding:5px 8px;min-height:38px;border-radius:12px}
+  .chip .ci{display:none}
+  .chip.flow{min-width:58px;padding-left:7px;padding-right:7px}
+  .chip.flow .gauge i{display:none}
+  .chip.flow b{font-size:15px}
+  .actions{gap:4px}
+  .iconbtn{width:38px;height:38px;border-radius:12px}
+  #bar{gap:5px;padding:5px;border-radius:17px;bottom:calc(8px + var(--sab))}
+  .tools{gap:2px}
+  .tool{min-width:50px;height:52px;padding:4px 5px;border-radius:12px}
+  .tool .ti{width:19px;height:19px}
+  .tool svg{width:19px;height:19px}
+  .divider{height:28px}
+  .time{gap:1px}
+  .tbtn{min-width:29px;height:40px;font-size:11px}
+  #toasts{top:calc(76px + var(--sat))}
+  .mobileGoal{display:flex;align-items:center;gap:8px;width:fit-content;pointer-events:none;
+    background:#151c1dcc;border:1px solid var(--line2);border-radius:9px;padding:5px 9px;backdrop-filter:blur(6px)}
+  .mobileGoal span{font-size:9.5px;color:#c1c8b9;letter-spacing:.02em;white-space:nowrap}
+  .mobileGoal .mbar{width:64px;height:3px;border-radius:3px;background:#ffffff16;overflow:hidden}
+  .mobileGoal .mbar i{display:block;height:100%;width:0%;border-radius:3px;background:linear-gradient(90deg,#ffb84d,#ffd98a);transition:width .5s ease}
+}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Carte de la ville"></canvas>
+
+<div id="hud">
+  <div class="top">
+    <div class="brand">
+      <div class="mark">
+        <svg viewBox="0 0 32 32" fill="none" stroke="#ffd87a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 27V7M23 27V7M9 17h14" opacity=".95"/>
+          <circle cx="9" cy="23" r="1.7" fill="#ffd87a" stroke="none"/>
+          <circle cx="23" cy="10" r="1.7" fill="#8be0a5" stroke="none"/>
+        </svg>
+      </div>
+      <div class="brandText">
+        <b>TRAFIC</b>
+        <span class="phase" id="phaseName">Hameau</span>
+        <div class="brandObj"><span id="objLabel">Village · 0/300</span><span class="bb"><i id="objBar"></i></span></div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="chip" title="Habitants">
+        <span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="8" r="3.1"/><path d="M3.4 20c.5-4 2.8-6 5.6-6s5.1 2 5.6 6"/><circle cx="17" cy="9" r="2.4" opacity=".7"/><path d="M15.3 14.6c2.6-.4 4.8 1.4 5.3 5.4" opacity=".7"/></svg></span>
+        <div><b id="statPop">0</b><small>habitants</small></div>
+      </div>
+      <div class="chip" title="Budget">
+        <span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M15 8.8c-.6-.7-1.6-1.1-2.8-1.1-1.7 0-2.8.8-2.8 2 0 1.3 1.1 1.8 2.9 2.2 1.7.4 2.7.9 2.7 2.1 0 1.2-1.1 2-2.8 2-1.3 0-2.4-.5-3-1.3"/><path d="M12 6v12"/></svg></span>
+        <div><b id="statMoney">0 €</b><small>budget</small></div>
+      </div>
+      <div class="chip flow good" id="flowChip" title="Fluidité de la circulation">
+        <div class="gauge"><b id="statFlow">100</b><i>%</i></div><small>circulation</small>
+        <span class="fbar"><i id="flowBar"></i></span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="iconbtn" id="btnRecenter" aria-label="Recentrer la carte" title="Recentrer la carte">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg>
+      </button>
+      <button class="iconbtn" id="btnHelp" aria-label="Aide et règles">?</button>
+      <button class="iconbtn" id="btnMenu" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mobileGoal"><span id="mObjLabel">Village · 0/300</span><span class="mbar"><i id="mObjBar"></i></span></div>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+<div id="portraitTip">Paysage conseillé · pince pour zoomer</div>
+<div id="tip"></div>
+<div id="paused"><b>En pause</b><span>Reprends avec 1× en bas de l'écran</span></div>
+
+<div id="menu" role="menu">
+  <button data-act="help">Aide &amp; règles</button>
+  <button data-act="recenter">Recentrer la carte</button>
+  <button data-act="sound">Son : activé</button>
+  <div class="msep"></div>
+  <button data-act="new" class="danger">Nouvelle ville…</button>
+  <div class="mhint" id="saveHint">Sauvegarde automatique</div>
+</div>
+
+<div id="bar" role="toolbar" aria-label="Outils">
+  <div class="tools">
+    <button class="tool sel" data-tool="route" aria-label="Construire une route">
+      <span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 21V3M19 21V3"/><path d="M12 4v3M12 11v3M12 18v3" stroke-dasharray="1.5 3.2"/></svg></span>
+      <span class="tl">Route</span><span class="tc">8 € / case</span>
+    </button>
+    <button class="tool" data-tool="bridge" aria-label="Construire un pont">
+      <span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 15h18"/><path d="M5 15c0-6.5 14-6.5 14 0"/><path d="M2 20c1.8 0 1.8-2 3.6-2s1.8 2 3.6 2 1.8-2 3.6-2 1.8 2 3.6 2 1.8-2 3.6-2"/></svg></span>
+      <span class="tl">Pont</span><span class="tc">40 € / eau</span>
+    </button>
+    <button class="tool" data-tool="via" aria-label="Construire un viaduc">
+      <span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 10h18" stroke-width="2.6"/><path d="M6 10v9M18 10v9"/><path d="M2 6h20" opacity=".38"/></svg></span>
+      <span class="tl">Viaduc</span><span class="tc">55 € / case</span>
+    </button>
+    <button class="tool" data-tool="bulldoze" aria-label="Démolir une route">
+      <span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M7 7l.9 13h8.2L17 7"/><path d="M10 11v5M14 11v5" opacity=".5"/></svg></span>
+      <span class="tl">Démolir</span><span class="tc">+2 € / case</span>
+    </button>
+  </div>
+  <div class="divider"></div>
+  <div class="time">
+    <button class="tbtn pause" data-speed="0" aria-label="Mettre en pause">
+      <svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="4.5" height="16" rx="1.5"/><rect x="14.5" y="4" width="4.5" height="16" rx="1.5"/></svg>
+    </button>
+    <button class="tbtn sel" data-speed="1">1×</button>
+    <button class="tbtn" data-speed="2">2×</button>
+  </div>
+</div>
+
+<!-- Intro -->
+<section id="intro" class="sheet on" aria-label="Introduction">
+  <div class="card">
+    <div class="eyebrow">Gestion de circulation</div>
+    <h1>TRAFIC</h1>
+    <p class="lead">Ta ville grandit toute seule, quartier après quartier. À toi de lui dessiner un réseau qui respire : routes, ponts et viaducs.</p>
+    <div class="how">
+      <div class="step">
+        <span class="n">01</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 21V3M19 21V3"/><path d="M12 4v3M12 11v3M12 18v3" stroke-dasharray="1.5 3.2"/></svg>
+        <div><b>Trace des routes</b><small>Glisse le doigt : la ville se construit le long de tes rues.</small></div>
+      </div>
+      <div class="step">
+        <span class="n">02</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 15h18"/><path d="M5 15c0-6.5 14-6.5 14 0"/><path d="M2 20c1.8 0 1.8-2 3.6-2s1.8 2 3.6 2 1.8-2 3.6-2 1.8 2 3.6 2 1.8-2 3.6-2"/></svg>
+        <div><b>Franchis la rivière</b><small>Un pont relie les deux rives et ouvre de nouveaux quartiers.</small></div>
+      </div>
+      <div class="step">
+        <span class="n">03</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 10h18" stroke-width="2.5"/><path d="M6 10v9M18 10v9"/><path d="M2 6h20" opacity=".38"/></svg>
+        <div><b>Passe au-dessus</b><small>Le viaduc saute les carrefours saturés sans créer d'intersection.</small></div>
+      </div>
+    </div>
+    <div class="goalbox">
+      <span class="gdot"></span>
+      <div><b>Objectif : faire grandir la ville jusqu'à la métropole.</b><span>Les habitants arrivent tant que la circulation reste fluide. Si ça bloque, ils finissent par partir.</span></div>
+    </div>
+    <button class="playbtn" id="playBtn">Commencer à gérer <span>→</span></button>
+    <p class="tiny">Sauvegarde automatique · Jouable au doigt · Aucun serveur</p>
+  </div>
+</section>
+
+<!-- Aide -->
+<section id="help" class="sheet" aria-label="Aide">
+  <div class="card">
+    <button class="closeX" data-close="help" aria-label="Fermer">✕</button>
+    <h2>Faire circuler la ville</h2>
+    <p class="sub2">La ville pousse le long des routes que tu dessines. Chaque nouvel habitant ajoute des trajets : plus la ville grossit, plus ton réseau doit être malin.</p>
+    <div class="rules">
+      <div>
+        <h3>Les outils</h3>
+        <ul>
+          <li><b>Route</b> — 8 € la case. Se pose sur l'herbe et se raccorde automatiquement aux rues voisines. Impossible de traverser l'eau.</li>
+          <li><b>Pont</b> — 8 € la case, plus 40 € par case au-dessus de l'eau.</li>
+          <li><b>Viaduc</b> — 55 € la case. Passe au-dessus des rues et de l'eau ; chaque extrémité doit rejoindre une route.</li>
+          <li><b>Démolir</b> — retire routes et bâtiments. Rend 2 € par case de route, et libère les habitants d'un bâtiment.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Les règles du jeu</h3>
+        <p>La jauge de <b>circulation</b> mesure la fluidité réelle des voitures. Au-dessus de 60 %, la ville attire de nouveaux habitants. En dessous de 30 %, la croissance s'arrête et certains finissent par déménager.</p>
+        <p>Les feux alternent aux carrefours : c'est là que naissent les bouchons. Un pont, une rue parallèle ou un viaduc peuvent désengorger un axe.</p>
+        <p>Atteins <b>2 600 habitants</b> pour faire de ta ville une métropole. Les paliers rapportent une prime.</p>
+      </div>
+    </div>
+    <div style="margin-top:14px">
+      <div class="costline"><span>Pause / vitesse</span><b>Pause, 1×, 2× en bas</b></div>
+      <div class="costline"><span>Zoom et déplacement</span><b>2 doigts ou molette · bouton ◎ pour recentrer</b></div>
+      <div class="costline"><span>Sauvegarde</span><b>Automatique, dans ce navigateur</b></div>
+    </div>
+    <div class="modalbtns"><button class="main" data-close="help">Compris</button></div>
+  </div>
+</section>
+
+<!-- Nouvelle ville -->
+<section id="newCity" class="sheet" aria-label="Nouvelle ville">
+  <div class="card" style="max-width:440px">
+    <h2>Fonder une nouvelle ville ?</h2>
+    <p class="sub2">La ville actuelle et sa progression seront effacées. Cette action est définitive.</p>
+    <div class="modalbtns">
+      <button data-close="newCity">Annuler</button>
+      <button class="danger" id="confirmNew">Tout recommencer</button>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   TRAFIC — gestion de circulation d'une ville qui grandit
+   Un seul fichier, aucun serveur, dessiné au canvas.
+   ===================================================================== */
+
+const W = 60, H = 36, N = W * H;
+const CITY_X = 22, CITY_Y = 18;
+const LAKE = { x: 52, y: 28, r: 5.3 };
+function riverCenterX(y) {
+  return 44.2 + Math.sin(y * 0.155) * 2.8 + Math.sin(y * 0.44 + 1.2) * 1.15;
+}
+const ELEV = N;                    // décalage des nœuds de viaduc
+const CELL = 32;                   // résolution du calque terrain
+const FREE_SPEED = 2.55;           // cases / seconde
+const MAX_CARS = 250;
+const DAY_LEN = 165;               // secondes pour un cycle jour/nuit
+const SAVE_KEY = 'trafic.save.v1';
+const SOUND_KEY = 'trafic.sound';
+const START_MONEY = 1200;
+
+const DIRS = [[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]];
+const DIR_OPP = {1:4, 2:8, 4:1, 8:2};
+
+const PHASES = [
+  { name:'Hameau',      pop:0,    reward:0    },
+  { name:'Village',     pop:300,  reward:250  },
+  { name:'Bourg',       pop:700,  reward:500  },
+  { name:'Petite ville',pop:1300, reward:800  },
+  { name:'Grande ville',pop:2000, reward:1200 },
+  { name:'Métropole',   pop:2600, reward:1800 }
+];
+
+const PAL = {
+  grass: ['#93b17a','#8dad75','#97b57e','#8aa970'],
+  grassTuft: 'rgba(68,96,54,.26)',
+  water: '#4d8ea8', waterDeep: '#407f98', waterEdge: '#c8be93',
+  waterLine: 'rgba(206,235,238,.42)',
+  road: '#4b5259', roadDark: '#454b52', roadLine: 'rgba(244,236,212,.58)',
+  curb: '#b3b3a1', curbDark: '#7c817c',
+  bridge: '#60676f', bridgeEdge: '#343a40', rail: '#e6dcc2',
+  via: '#7b828b', viaEdge: '#383e45', viaLine: 'rgba(255,212,116,.85)',
+  shadow: 'rgba(15,22,20,.22)',
+  home: ['#c97052','#d58a62','#b96550','#d9a06b','#c47b5c'],
+  office: ['#6f8397','#607b8d','#7c8ea4','#587082','#72879a'],
+  shop: ['#c7a25a','#bc8e4f','#d2b06a','#b9854b'],
+  factory: ['#8b9096','#787d84','#969aa1'],
+  park: '#6ea269'
+};
+
+const $ = s => document.querySelector(s);
+const clamp = (v,a,b) => v < a ? a : v > b ? b : v;
+const now = () => performance.now() / 1000;
+
+function hash2(x, y, s = 0) {
+  let h = (x | 0) * 374761393 + (y | 0) * 668265263 + (s | 0) * 1274126177;
+  h = (h ^ (h >>> 13)) * 1274126177;
+  h = h ^ (h >>> 16);
+  return (h >>> 0) / 4294967296;
+}
+function hash1(i, s = 0) { return hash2(i % W, (i / W) | 0, s); }
+function popcount(m) { let c = 0; while (m) { c += m & 1; m >>= 1; } return c; }
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function pick(arr) { return arr[(Math.random() * arr.length) | 0]; }
+function fmt(n) { return Math.round(n).toLocaleString('fr-FR'); }
+
+/* ---------------------------------------------------------------------
+   État
+   --------------------------------------------------------------------- */
+let S = null;
+
+function createState(seed) {
+  seed = (seed >>> 0) || ((Math.random() * 4294967295) >>> 0);
+  S = {
+    seed,
+    terrain: new Uint8Array(N),
+    road: new Uint8Array(N),
+    via: new Uint8Array(N),
+    ramp: new Uint8Array(N),
+    bridge: new Uint8Array(N),
+    tree: new Uint8Array(N),
+    gmask: new Uint8Array(N),
+    vmask: new Uint8Array(N),
+    deg: new Uint8Array(N),
+    occ: new Int16Array(2 * N),
+    lane: new Int16Array(2 * N * 4),
+    adj: new Array(2 * N),
+    buildings: new Map(),
+    homes: [],
+    workplaces: [],
+    population: 0,
+    jobsTotal: 0,
+    money: START_MONEY,
+    flow: 100,
+    flowEMA: 100,
+    cars: [],
+    cfg: { lights: true, laneCap: 4, box: true, drainBox: false },
+    time: 0,
+    dayTime: 0.23 * DAY_LEN,
+    phase: 0,
+    growthAcc: 1.0,
+    spawnAcc: 0,
+    flowTimer: 0,
+    flowAcc: 0,
+    flowN: 0,
+    routeFails: 0,
+    started: false,
+    paused: false,
+    speed: 1,
+    newBuildingFx: []
+  };
+  generateTerrain();
+  buildInitialTown();
+  rebuildNet();
+  recomputeTotals();
+  renderTerrain();
+}
+
+/* ---------------------------------------------------------------------
+   Génération du monde
+   --------------------------------------------------------------------- */
+function generateTerrain() {
+  const t = S.terrain;
+  for (let y = 0; y < H; y++) {
+    const cx = riverCenterX(y);
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (Math.abs(x + 0.5 - cx) < 2.15) t[i] = 1;
+    }
+  }
+  // lac au sud-est
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if ((x + .5 - LAKE.x) ** 2 + (y + .5 - LAKE.y) ** 2 < LAKE.r * LAKE.r) t[y * W + x] = 1;
+  }
+  // quelques rochers / arbres semés de façon déterministe
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x;
+    if (t[i]) continue;
+    const d = Math.hypot(x - CITY_X, y - CITY_Y);
+    const density = d < 11 ? 0.05 : d < 18 ? 0.095 : 0.18;
+    if (hash2(x, y, 3) < density) S.tree[i] = 1;
+  }
+}
+
+function roadCell(i, bridgeToo) {
+  S.road[i] = 1;
+  S.tree[i] = 0;
+  if (bridgeToo && S.terrain[i]) S.bridge[i] = 1;
+}
+
+function buildInitialTown() {
+  // l'avenue principale traverse déjà la rivière : pont de départ
+  for (let x = 12; x <= 52; x++) roadCell(18 * W + x, true);
+  for (let y = 10; y <= 30; y++) roadCell(y * W + 22, false);
+  for (let y = 13; y <= 27; y++) roadCell(y * W + 32, false);
+  for (let x = 16; x <= 40; x++) roadCell(26 * W + x, false);
+  for (let x = 16; x <= 30; x++) roadCell(12 * W + x, false);
+  for (let x = 16; x <= 27; x++) roadCell(30 * W + x, false);
+
+  const spots = [];
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    const i = y * W + x;
+    if (S.road[i] || S.terrain[i]) continue;
+    let touch = false;
+    for (const [dx, dy] of DIRS) if (S.road[i + dy * W + dx]) { touch = true; break; }
+    if (!touch) continue;
+    if (Math.hypot(x - CITY_X, y - CITY_Y) > 13) continue;
+    spots.push(i);
+  }
+  // mélange déterministe et léger
+  spots.sort((a, b) => hash1(a, 11) - hash1(b, 11));
+  let placed = 0;
+  for (const i of spots) {
+    if (placed >= 26) break;
+    if (S.buildings.has(i)) continue;
+    if (placed % 7 === 6) placeBuilding(i, 'park', -10);
+    else if (placed % 5 === 4) placeBuilding(i, 'shop', -10);
+    else if (placed % 4 === 3) placeBuilding(i, 'office', -10);
+    else placeBuilding(i, 'home', -10);
+    placed++;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Réseau : masques, adjacence, rampes
+   --------------------------------------------------------------------- */
+function rebuildNet() {
+  const road = S.road, via = S.via, gm = S.gmask, vm = S.vmask, deg = S.deg;
+  gm.fill(0); vm.fill(0); deg.fill(0);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (road[i]) {
+        let m = 0;
+        if (y > 0 && road[i - W]) m |= 1;
+        if (x < W - 1 && road[i + 1]) m |= 2;
+        if (y < H - 1 && road[i + W]) m |= 4;
+        if (x > 0 && road[i - 1]) m |= 8;
+        gm[i] = m; deg[i] = popcount(m);
+      }
+      if (via[i]) {
+        let m = 0;
+        if (y > 0 && via[i - W]) m |= 1;
+        if (x < W - 1 && via[i + 1]) m |= 2;
+        if (y < H - 1 && via[i + W]) m |= 4;
+        if (x > 0 && via[i - 1]) m |= 8;
+        vm[i] = m;
+      }
+    }
+  }
+  const adj = S.adj;
+  for (let i = 0; i < 2 * N; i++) adj[i] = null;
+  for (let i = 0; i < N; i++) {
+    if (road[i]) {
+      const a = adj[i] = [];
+      const m = gm[i];
+      if (m & 1) a.push(i - W);
+      if (m & 2) a.push(i + 1);
+      if (m & 4) a.push(i + W);
+      if (m & 8) a.push(i - 1);
+    }
+    if (via[i]) {
+      const a = adj[i + N] = [];
+      const m = vm[i];
+      if (m & 1) a.push(i - W + N);
+      if (m & 2) a.push(i + 1 + N);
+      if (m & 4) a.push(i + W + N);
+      if (m & 8) a.push(i - 1 + N);
+    }
+  }
+  // rampes : les extrémités de viaduc se raccordent au sol
+  for (let i = 0; i < N; i++) {
+    if (!via[i] || !S.ramp[i] || !adj[i + N]) continue;
+    if (road[i]) {
+      if (!adj[i]) adj[i] = [];
+      adj[i + N].push(i);
+      adj[i].push(i + N);
+    }
+    const x = i % W, y = (i / W) | 0;
+    for (const [dx, dy] of DIRS) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+      const j = ny * W + nx;
+      if (road[j] && adj[j]) { adj[i + N].push(j); adj[j].push(i + N); }
+    }
+  }
+  S.roadCells = [];
+  for (let i = 0; i < N; i++) if (road[i]) S.roadCells.push(i);
+  refreshAccess();
+}
+
+function refreshAccess() {
+  for (const b of S.buildings.values()) {
+    if (b.access >= 0 && S.road[b.access]) continue;
+    b.access = findAccessCell(b.x, b.y);
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Recherche de chemin (A*)
+   --------------------------------------------------------------------- */
+const gScore = new Float64Array(2 * N);
+const prevNode = new Int32Array(2 * N);
+const seenNode = new Uint32Array(2 * N);
+let seenStamp = 0;
+
+function findPath(start, goal) {
+  if (start === goal) return [start];
+  if (start >= 2 * N || goal >= 2 * N) return null;
+  gScore.fill(Infinity);
+  prevNode.fill(-1);
+  seenStamp++;
+  if (seenStamp > 4000000000) { seenNode.fill(0); seenStamp = 1; }
+  const gx = goal % W, gy = (goal / W) | 0;
+  const heap = [];
+
+  const push = (node, f) => {
+    heap.push([f, node]);
+    let k = heap.length - 1;
+    while (k > 0) {
+      const p = (k - 1) >> 1;
+      if (heap[p][0] <= heap[k][0]) break;
+      const tmp = heap[p]; heap[p] = heap[k]; heap[k] = tmp;
+      k = p;
+    }
+  };
+  const pop = () => {
+    const top = heap[0];
+    const last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      let k = 0;
+      for (;;) {
+        const l = k * 2 + 1, r = l + 1;
+        let s = k;
+        if (l < heap.length && heap[l][0] < heap[s][0]) s = l;
+        if (r < heap.length && heap[r][0] < heap[s][0]) s = r;
+        if (s === k) break;
+        const tmp = heap[k]; heap[k] = heap[s]; heap[s] = tmp;
+        k = s;
+      }
+    }
+    return top[1];
+  };
+  const h = n => {
+    const c = n % N;
+    const x = c % W, y = (c / W) | 0;
+    return (Math.abs(x - gx) + Math.abs(y - gy)) * 0.92;
+  };
+
+  gScore[start] = 0;
+  push(start, h(start));
+  let found = false;
+  while (heap.length) {
+    const cur = pop();
+    if (cur === goal) { found = true; break; }
+    if (seenNode[cur] === seenStamp) continue;
+    seenNode[cur] = seenStamp;
+    const list = S.adj[cur];
+    if (!list) continue;
+    const gc = gScore[cur];
+    for (let k = 0; k < list.length; k++) {
+      const nb = list[k];
+      if (seenNode[nb] === seenStamp) continue;
+      const level = (cur >= N) !== (nb >= N);
+      const cong = 1 + Math.min(3.6, S.occ[nb] * 0.4) + (nb < N && S.deg[nb] >= 3 ? 0.45 : 0);
+      const base = level ? 1.15 : (nb >= N ? 0.76 : 1);
+      const ng = gc + base * cong;
+      if (ng < gScore[nb]) {
+        gScore[nb] = ng;
+        prevNode[nb] = cur;
+        push(nb, ng + h(nb));
+      }
+    }
+  }
+  if (!found) return null;
+  const path = [];
+  let n = goal, guard = 0;
+  while (n !== -1 && guard++ < 2 * N) {
+    path.push(n);
+    if (n === start) break;
+    n = prevNode[n];
+  }
+  if (path[path.length - 1] !== start) return null;
+  path.reverse();
+  return path;
+}
+/* ---------------------------------------------------------------------
+   Bâtiments
+   --------------------------------------------------------------------- */
+const KIND_POP = {
+  home:   [9, 21],
+  office: [0, 0],
+  shop:   [0, 0],
+  factory:[0, 0],
+  park:   [0, 0]
+};
+const KIND_JOBS = {
+  home:   [0, 0],
+  office: [10, 23],
+  shop:   [3, 8],
+  factory:[14, 24],
+  park:   [0, 0]
+};
+const KIND_LABEL = { home:'Maisons', office:'Bureaux', shop:'Commerces', factory:'Atelier', park:'Parc' };
+
+function findAccessCell(x, y) {
+  for (const [dx, dy] of DIRS) {
+    const nx = x + dx, ny = y + dy;
+    if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+    const j = ny * W + nx;
+    if (S.road[j]) return j;
+  }
+  for (const [dx, dy] of DIRS) {
+    const nx = x + dx * 2, ny = y + dy * 2;
+    if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+    const mid = (y + dy) * W + (x + dx);
+    if (S.terrain[mid]) continue;
+    const j = ny * W + nx;
+    if (S.road[j]) return j;
+  }
+  return -1;
+}
+
+function placeBuilding(i, kind, bornOffset = 0, forcedSeed, accessHint) {
+  if (i < 0 || i >= N) return null;
+  if (S.buildings.has(i) || S.road[i] || S.via[i] || S.terrain[i]) return null;
+  const x = i % W, y = (i / W) | 0;
+  if (x < 1 || x >= W - 1 || y < 1 || y >= H - 1) return null;
+  const h = hash1(i, 9);
+  const hs = hash1(i, 13);
+  const seed = forcedSeed === undefined ? ((hash1(i, 17) * 16777216) | 0) : forcedSeed;
+  const b = {
+    i, x, y, kind, h, hs, seed,
+    pop: 0, jobs: 0, access: -1,
+    born: S.time + bornOffset,
+    color: ''
+  };
+  if (kind === 'home') {
+    b.pop = Math.round(KIND_POP.home[0] + h * (KIND_POP.home[1] - KIND_POP.home[0]));
+    b.color = PAL.home[(seed >>> 3) % PAL.home.length];
+  } else if (kind === 'office') {
+    b.jobs = Math.round(KIND_JOBS.office[0] + h * (KIND_JOBS.office[1] - KIND_JOBS.office[0]));
+    b.color = PAL.office[(seed >>> 3) % PAL.office.length];
+  } else if (kind === 'shop') {
+    b.jobs = Math.round(KIND_JOBS.shop[0] + h * (KIND_JOBS.shop[1] - KIND_JOBS.shop[0]));
+    b.color = PAL.shop[(seed >>> 3) % PAL.shop.length];
+  } else if (kind === 'factory') {
+    b.jobs = Math.round(KIND_JOBS.factory[0] + h * (KIND_JOBS.factory[1] - KIND_JOBS.factory[0]));
+    b.color = PAL.factory[(seed >>> 3) % PAL.factory.length];
+  } else {
+    b.kind = 'park';
+    b.color = PAL.park;
+  }
+  S.buildings.set(i, b);
+  S.population += b.pop;
+  S.jobsTotal += b.jobs;
+  if (kind === 'home') S.homes.push(b);
+  else if (kind !== 'park') S.workplaces.push(b);
+  b.access = (typeof accessHint === 'number' && accessHint >= 0 && S.road[accessHint])
+    ? accessHint : findAccessCell(x, y);
+  return b;
+}
+
+function recomputeTotals() {
+  S.population = 0; S.jobsTotal = 0;
+  S.homes.length = 0; S.workplaces.length = 0;
+  for (const b of S.buildings.values()) {
+    S.population += b.pop;
+    S.jobsTotal += b.jobs;
+    if (b.kind === 'home') S.homes.push(b);
+    else if (b.kind !== 'park') S.workplaces.push(b);
+  }
+  refreshAccess();
+}
+
+function removeBuilding(b) {
+  if (!b || !S.buildings.has(b.i)) return;
+  S.buildings.delete(b.i);
+  S.population -= b.pop;
+  S.jobsTotal -= b.jobs;
+  if (S.population < 0) S.population = 0;
+  if (S.jobsTotal < 0) S.jobsTotal = 0;
+  const hi = S.homes.indexOf(b), wi = S.workplaces.indexOf(b);
+  if (hi >= 0) S.homes.splice(hi, 1);
+  if (wi >= 0) S.workplaces.splice(wi, 1);
+}
+
+function chooseKind() {
+  const r = Math.random();
+  const ratio = S.jobsTotal / Math.max(1, S.population);
+  if (ratio < 0.5) {
+    if (r < 0.6) return 'office';
+    if (r < 0.85) return 'shop';
+    if (r < 0.95) return 'factory';
+    return 'park';
+  }
+  if (r < 0.56) return 'home';
+  if (r < 0.68) return 'home';
+  if (r < 0.79) return 'office';
+  if (r < 0.88) return 'shop';
+  if (r < 0.95) return 'park';
+  return 'factory';
+}
+
+function tryGrow() {
+  if (S.buildings.size >= 430) return false;
+  const radius = 10 + S.phase * 3.4 + Math.sqrt(Math.max(0, S.population)) * 0.18 + Math.min(6, S.roadCells.length * 0.02);
+  const r2 = radius * radius;
+  const roads = S.roadCells;
+  if (!roads || !roads.length) return false;
+  for (let tries = 0; tries < 170; tries++) {
+    const ri = roads[(Math.random() * roads.length) | 0];
+    const rx = ri % W, ry = (ri / W) | 0;
+    const dx0 = rx - CITY_X, dy0 = ry - CITY_Y;
+    const dist0 = Math.sqrt(dx0 * dx0 + dy0 * dy0);
+    if (dist0 > radius && Math.random() > Math.max(0.05, 1 - (dist0 - radius) * 0.12)) continue;
+    const [dx, dy] = DIRS[(Math.random() * 4) | 0];
+    const step = Math.random() < 0.62 ? 1 : 2;
+    const nx = rx + dx * step, ny = ry + dy * step;
+    if (nx < 1 || nx >= W - 1 || ny < 1 || ny >= H - 1) continue;
+    const j = ny * W + nx;
+    if (S.terrain[j] || S.road[j] || S.via[j] || S.buildings.has(j)) continue;
+    if (step === 2) {
+      const mid = (ry + dy) * W + (rx + dx);
+      if (S.terrain[mid]) continue;
+    }
+    // regrouper les maisons : on favorise les cellules déjà entourées
+    let around = 0;
+    for (const [ax, ay] of DIRS) {
+      const k = (ny + ay) * W + (nx + ax);
+      if (S.buildings.has(k)) around++;
+    }
+    if (around === 0 && Math.random() < 0.35) continue;
+    placeBuilding(j, chooseKind(), 0, undefined, ri);
+    return true;
+  }
+  return false;
+}
+
+function removeOuterBuilding() {
+  if (S.buildings.size < 28) return false;
+  let best = null, bestD = -1;
+  const list = [...S.buildings.values()];
+  for (let k = 0; k < 16; k++) {
+    const b = list[(Math.random() * list.length) | 0];
+    if (b.kind === 'park') continue;
+    const d = Math.hypot(b.x - CITY_X, b.y - CITY_Y) + Math.random() * 5;
+    if (d > bestD) { bestD = d; best = b; }
+  }
+  if (best) { removeBuilding(best); return true; }
+  return false;
+}
+
+function growthTick() {
+  if (!S.started) return;
+  if (S.time > 65 && S.flow < 24) {
+    if (Math.random() < 0.32) removeOuterBuilding();
+    if (S.time - (S.lastLeaveToast || -99) > 24) {
+      S.lastLeaveToast = S.time;
+      toast('Ça sature', 'Des habitants quittent la ville. Ajoute des axes.', 'alert');
+      sfx('bad');
+    }
+    return;
+  }
+  if (S.flow < 34 && S.time > 40) return;
+  let n = 1;
+  if (S.flow > 72 && Math.random() < 0.6) n++;
+  if (S.phase >= 3 && Math.random() < 0.25) n++;
+  let grew = false;
+  for (let k = 0; k < n; k++) {
+    if (!tryGrow()) break;
+    grew = true;
+  }
+  if (!grew && S.buildings.size < 430) {
+    if (!S.noGrowSince) S.noGrowSince = S.time;
+    if (S.time - S.noGrowSince > 9 && S.time - (S.lastSpaceToast || -99) > 45) {
+      S.lastSpaceToast = S.time;
+      toast('La ville s’étouffe', 'Trace de nouvelles rues pour ouvrir des quartiers.', 'alert');
+    }
+  } else {
+    S.noGrowSince = 0;
+  }
+  checkPhase();
+}
+
+function checkPhase() {
+  while (S.phase < PHASES.length - 1 && S.population >= PHASES[S.phase + 1].pop) {
+    S.phase++;
+    const p = PHASES[S.phase];
+    S.money += p.reward;
+    toast(p.name, `La ville grandit · prime de ${fmt(p.reward)} €`);
+    sfx('level');
+    S.growFlash = S.time;
+    if (S.phase === PHASES.length - 1) {
+      S.won = true;
+      const st = S;
+      setTimeout(() => { if (S === st) showVictory(); }, 700);
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Trajets et voitures
+   --------------------------------------------------------------------- */
+function pickBuilding(list) {
+  for (let k = 0; k < 8; k++) {
+    const b = list[(Math.random() * list.length) | 0];
+    if (b && b.access >= 0 && S.road[b.access]) return b;
+  }
+  return null;
+}
+
+function makeTrip() {
+  if (!S.homes.length) return null;
+  let a = null, b = null;
+  for (let tries = 0; tries < 26; tries++) {
+    if (Math.random() < 0.78) {
+      a = pickBuilding(S.homes);
+      b = pickBuilding(S.workplaces.length ? S.workplaces : S.homes);
+    } else if (Math.random() < 0.55) {
+      a = pickBuilding(S.workplaces.length ? S.workplaces : S.homes);
+      b = pickBuilding(S.homes);
+    } else {
+      a = pickBuilding(S.homes);
+      b = pickBuilding(S.homes);
+    }
+    if (!a || !b || a === b || a.access < 0 || b.access < 0) continue;
+    if (Math.abs(a.x - b.x) + Math.abs(a.y - b.y) < 7) continue;
+    const path = findPath(a.access, b.access);
+    if (path && path.length > 5) {
+      S.routeFails = 0;
+      return { path, from: a, to: b };
+    }
+    S.routeFails++;
+  }
+  return null;
+}
+
+function targetCars() {
+  return Math.min(MAX_CARS, 6 + S.population * 0.088);
+}
+
+const CAR_COLORS = ['#f0e8d7','#f5d76e','#d46a5d','#5f8fc4','#77b58d','#dcdfe2','#e8a24e','#6f7f96','#c9c3b0','#8f6fae'];
+const LANE_CAP = 2;
+
+function dirIndex(a, b) {
+  const ac = a % N, bc = b % N;
+  const ax = ac % W, ay = (ac / W) | 0;
+  const bx = bc % W, by = (bc / W) | 0;
+  if (bx > ax) return 1;
+  if (bx < ax) return 3;
+  if (by > ay) return 2;
+  if (by < ay) return 0;
+  return -1;
+}
+function laneCount(node, lane) {
+  if (node < 0 || lane < 0) return 0;
+  return S.lane[node * 4 + lane];
+}
+function setCarOcc(car, node, lane) {
+  if (car.node >= 0) {
+    S.occ[car.node] = Math.max(0, S.occ[car.node] - 1);
+    if (car.lane >= 0) S.lane[car.node * 4 + car.lane] = Math.max(0, S.lane[car.node * 4 + car.lane] - 1);
+  }
+  car.node = node; car.lane = lane;
+  if (node >= 0) {
+    S.occ[node] = Math.min(32000, S.occ[node] + 1);
+    if (lane >= 0) S.lane[node * 4 + lane] = Math.min(32000, S.lane[node * 4 + lane] + 1);
+  }
+}
+function carLaneInfo(car) {
+  const A = car.path[car.k], B = car.path[car.k + 1];
+  if (A === undefined) return null;
+  if (B === undefined) return { cell: A, lane: -1 };
+  const ac = A % N, bc = B % N;
+  const ax = ac % W, ay = (ac / W) | 0, bx = bc % W, by = (bc / W) | 0;
+  if (ax === bx && ay === by) return { cell: A, lane: -1 };
+  return { cell: car.t < 0.5 ? A : B, lane: dirIndex(A, B) };
+}
+function syncCarLane(car) {
+  const info = carLaneInfo(car);
+  if (!info) return;
+  if (info.cell !== car.node || info.lane !== car.lane) setCarOcc(car, info.cell, info.lane);
+}
+
+function createCar(path) {
+  const start = path[0];
+  const b = {
+    path, k: 0, t: 0,
+    goal: path[path.length - 1],
+    node: start,
+    x: (start % W) + 0.5,
+    y: ((start / W) | 0) + 0.5,
+    angle: -Math.PI / 2,
+    speed: FREE_SPEED * 0.5,
+    baseSpeed: FREE_SPEED * (Math.random() < 0.14 ? 0.86 : 1) * rnd(0.94, 1.06),
+    wait: 0, stuck: 0,
+    color: pick(CAR_COLORS),
+    kind: Math.random() < 0.13 ? 'truck' : 'car',
+    born: S.time,
+    dead: false
+  };
+  positionCar(b);
+  b.node = -1; b.lane = -1;
+  const d0 = path.length > 1 ? dirIndex(path[0], path[1]) : -1;
+  setCarOcc(b, start, d0);
+  S.cars.push(b);
+}
+
+function trySpawnCar() {
+  const target = targetCars();
+  if (S.cars.length >= target) return false;
+  if (S.population < 12) return false;
+  const trip = makeTrip();
+  if (!trip) {
+    if (S.routeFails > 60 && S.time - (S.lastRouteToast || -99) > 30) {
+      S.lastRouteToast = S.time;
+      toast('Quartiers isolés', 'Une route ne mène nulle part. Relie les morceaux.', 'alert');
+    }
+    return false;
+  }
+  const d0 = trip.path.length > 1 ? dirIndex(trip.path[0], trip.path[1]) : -1;
+  if (d0 >= 0 && laneCount(trip.path[0], d0) >= S.cfg.laneCap) return false;
+  createCar(trip.path);
+  return true;
+}
+
+function carAngleAt(car) {
+  const A = car.path[car.k], B = car.path[car.k + 1];
+  if (B === undefined) return car.angle;
+  const ac = A % N, bc = B % N;
+  const ax = (ac % W) + 0.5, ay = ((ac / W) | 0) + 0.5;
+  const bx = (bc % W) + 0.5, by = ((bc / W) | 0) + 0.5;
+  if (Math.abs(bx - ax) + Math.abs(by - ay) < 0.001) return car.angle;
+  return Math.atan2(by - ay, bx - ax);
+}
+
+function positionCar(car) {
+  const A = car.path[car.k], B = car.path[car.k + 1];
+  if (A === undefined) return;
+  const ac = A % N;
+  const ax = (ac % W) + 0.5, ay = ((ac / W) | 0) + 0.5;
+  if (B === undefined) {
+    car.x = ax; car.y = ay;
+    return;
+  }
+  const bc = B % N;
+  const bx = (bc % W) + 0.5, by = ((bc / W) | 0) + 0.5;
+  const t = clamp(car.t, 0, 1);
+  const dx = bx - ax, dy = by - ay;
+  const same = Math.abs(dx) + Math.abs(dy) < 0.001;
+  if (same) {
+    car.x = ax; car.y = ay;
+    return;
+  }
+  const a = carAngleAt(car);
+  let da = a - car.angle;
+  while (da > Math.PI) da -= Math.PI * 2;
+  while (da < -Math.PI) da += Math.PI * 2;
+  car.angle += da * 0.32;
+  const lane = 0.165;
+  car.x = ax + dx * t - Math.sin(a) * lane;
+  car.y = ay + dy * t + Math.cos(a) * lane;
+}
+
+function greenFor(cell, dx, dy) {
+  const off = (cell % 17) * 0.41 + hash2(cell % W, (cell / W) | 0, 21) * 2.7;
+  const greenNS = ((S.time + off) % 5.6) < 2.8;
+  const goingNS = Math.abs(dy) > Math.abs(dx);
+  return goingNS ? greenNS : !greenNS;
+}
+
+function removeCar(car) {
+  if (car.dead) return;
+  car.dead = true;
+  setCarOcc(car, -1, -1);
+}
+
+function finishCar(car) {
+  removeCar(car);
+  S.tripsDone = (S.tripsDone || 0) + 1;
+}
+
+function updateCar(car, dt) {
+  if (car.dead) return;
+  const A = car.path[car.k];
+  if (A === undefined) { removeCar(car); return; }
+  const B = car.path[car.k + 1];
+  if (B === undefined) {
+    car.speed = 0;
+    S.flowAcc += 0.15 * dt;
+    S.flowN += dt;
+    if (car.t > 0.2) finishCar(car);
+    else car.t += dt;
+    return;
+  }
+  const ac = A % N, bc = B % N;
+  const ax = (ac % W) + 0.5, ay = ((ac / W) | 0) + 0.5;
+  const bx = (bc % W) + 0.5, by = ((bc / W) | 0) + 0.5;
+  const dx = bx - ax, dy = by - ay;
+  const same = Math.abs(dx) + Math.abs(dy) < 0.001;
+  let blocked = false;
+  const isX = B < N && S.deg[B] >= 3;
+  const dir1 = same ? -1 : dirIndex(A, B);
+  const cap = S.cfg.laneCap;
+  const canDrain = S.cfg.drainBox && A < N && S.deg[A] >= 3;
+
+  if (!same && car.t < 0.9) {
+    const ahead = laneCount(B, dir1);
+    if (ahead >= cap && !canDrain) blocked = true;
+    else if (S.cfg.lights && isX && !greenFor(B, dx, dy)) blocked = true;
+    else if (isX && S.cfg.box) {
+      // ne pas bloquer le carrefour si la sortie est pleine
+      const C = car.path[car.k + 2];
+      if (C !== undefined && C !== B) {
+        const dir2 = dirIndex(B, C);
+        if (dir2 >= 0 && laneCount(C, dir2) >= cap) blocked = true;
+      }
+    }
+  }
+  let target = car.baseSpeed * (A >= N && B >= N ? 1.28 : 1);
+  if (!same && laneCount(B, dir1) >= 1) target *= 0.72;
+  if (blocked) target = 0;
+  car.speed += (target - car.speed) * Math.min(1, dt * 9);
+
+  if (blocked) {
+    car.wait += dt;
+    car.stuck += dt;
+    if (car.stuck > 14 && car.wait > 8) {
+      removeCar(car);
+      S.tripsLost = (S.tripsLost || 0) + 1;
+      return;
+    }
+  } else {
+    car.wait = Math.max(0, car.wait - dt * 2);
+    car.stuck = Math.max(0, car.stuck - dt * 0.6);
+  }
+
+  const dist = same ? 0.55 : 1;
+  const prevT = car.t;
+  let nextT = car.t + car.speed * dt / dist;
+  // verrou de capacité par voie : on ne franchit pas le centre d'une voie pleine
+  if (!same && !canDrain && prevT < 0.5 && nextT >= 0.5 && laneCount(B, dir1) >= cap) {
+    nextT = 0.495;
+    car.speed = 0;
+    blocked = true;
+    car.wait += dt;
+    car.stuck += dt;
+  }
+  car.t = nextT;
+
+  if (car.t >= 1) {
+    car.t -= 1;
+    car.k++;
+    if (car.k >= car.path.length - 1) {
+      finishCar(car);
+      return;
+    }
+  }
+  positionCar(car);
+  syncCarLane(car);
+
+  const ratio = clamp(car.speed / 1.9, 0, 1);
+  S.flowAcc += ratio;
+  S.flowN++;
+}
+
+function purgeCars() {
+  if (!S.cars.length) return;
+  const keep = [];
+  for (const c of S.cars) {
+    let ok = true;
+    for (let k = Math.max(0, c.k); k < c.path.length; k++) {
+      const nd = c.path[k];
+      const cell = nd % N;
+      if (nd >= N ? !S.via[cell] : !S.road[cell]) { ok = false; break; }
+    }
+    if (!ok) removeCar(c);
+  }
+  for (const c of S.cars) if (!c.dead) keep.push(c);
+  S.cars = keep;
+}
+
+/* ---------------------------------------------------------------------
+   Simulation
+   --------------------------------------------------------------------- */
+function incomeRate() {
+  return S.population * 0.035 * (0.4 + 0.6 * S.flow / 100) + S.buildings.size * 0.03;
+}
+
+function simulate(dt) {
+  if (!S || !S.started || S.paused) return;
+  dt = Math.min(dt, 0.12);
+  if (dt <= 0) return;
+  S.time += dt;
+  S.dayTime += dt;
+
+  // arrivées
+  const target = targetCars();
+  if (S.cars.length < target) {
+    S.spawnAcc += dt * (1.4 + Math.min(5, (target - S.cars.length) * 0.12));
+    while (S.spawnAcc >= 0.24) {
+      S.spawnAcc -= 0.24;
+      if (S.cars.length >= target) break;
+      trySpawnCar();
+    }
+  } else {
+    S.spawnAcc = 0;
+  }
+
+  // circulation
+  for (const car of S.cars) updateCar(car, dt);
+  if (S.cars.some(c => c.dead)) S.cars = S.cars.filter(c => !c.dead);
+
+  // jauge de fluidité
+  S.flowTimer += dt;
+  if (S.flowTimer >= 0.5) {
+    S.flowTimer -= 0.5;
+    let inst = 100;
+    if (S.flowN > 2) inst = 100 * clamp(S.flowAcc / S.flowN, 0, 1);
+    S.flow += (inst - S.flow) * 0.45;
+    S.flow = clamp(S.flow, 0, 100);
+    S.flowAcc = 0; S.flowN = 0;
+  }
+
+  // croissance de la ville
+  S.growthAcc += dt;
+  while (S.growthAcc >= 1.15) {
+    S.growthAcc -= 1.15;
+    growthTick();
+  }
+
+  // budget
+  S.money += incomeRate() * dt;
+  if (S.money > 999999) S.money = 999999;
+
+  // sauvegarde
+  S.saveAcc += dt;
+  if (S.saveAcc > 9) { S.saveAcc = 0; saveGame(); }
+}
+/* ---------------------------------------------------------------------
+   Canvas, caméra, calque terrain
+   --------------------------------------------------------------------- */
+const cv = $('#cv');
+const ctx = cv.getContext('2d');
+const terrainCanvas = document.createElement('canvas');
+terrainCanvas.width = W * CELL;
+terrainCanvas.height = H * CELL;
+const tctx = terrainCanvas.getContext('2d');
+let VW = 1, VH = 1, dpr = 1;
+const playRect = { x: 8, y: 90, w: 300, h: 300 };
+const cam = { zoom: 1, cx: W / 2, cy: H / 2, scale: 1, ox: 0, oy: 0 };
+let SHIMMER = [];
+let hoverCell = -1;
+let dragState = null;
+const pointers = new Map();
+let pinchState = null;
+
+function roundRect(g, x, y, w, h, r) {
+  if (g.roundRect) { g.beginPath(); g.roundRect(x, y, w, h, r); return; }
+  r = Math.min(r, w / 2, h / 2);
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+
+function renderTerrain() {
+  if (!S) return;
+  const g = tctx, C = CELL;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, W * C, H * C);
+
+  // herbe : grands aplats doux, sans damier
+  const bg = g.createLinearGradient(0, 0, W * C, H * C);
+  bg.addColorStop(0, '#97b57d');
+  bg.addColorStop(0.48, '#8fad75');
+  bg.addColorStop(1, '#87a56e');
+  g.fillStyle = bg;
+  g.fillRect(0, 0, W * C, H * C);
+  for (let k = 0; k < 30; k++) {
+    const x = hash2(k, 0, 101) * W * C, y = hash2(k, 0, 102) * H * C;
+    const r = C * (4 + hash2(k, 0, 103) * 15);
+    g.fillStyle = k % 2 ? 'rgba(255,255,238,.035)' : 'rgba(54,84,42,.045)';
+    g.beginPath();
+    g.ellipse(x, y, r, r * (0.45 + hash2(k, 0, 104) * 0.6), hash2(k, 0, 105) * 3.14, 0, 6.3);
+    g.fill();
+  }
+  for (let k = 0; k < 5600; k++) {
+    const x = hash2(k, 0, 111) * W * C, y = hash2(k, 0, 112) * H * C;
+    const s = 0.6 + hash2(k, 0, 113) * 1.5;
+    g.fillStyle = hash2(k, 0, 114) > 0.52 ? 'rgba(255,255,240,.055)' : 'rgba(42,74,32,.06)';
+    g.fillRect(x, y, s, s);
+  }
+  // touffes et fleurs
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x;
+    if (S.terrain[i]) continue;
+    const h = hash2(x, y, 41);
+    if (h > 0.17) continue;
+    const ox = x * C + 4 + hash2(x, y, 42) * (C - 8);
+    const oy = y * C + 5 + hash2(x, y, 43) * (C - 10);
+    g.strokeStyle = PAL.grassTuft;
+    g.lineWidth = 1.1;
+    g.beginPath();
+    g.moveTo(ox, oy + 3); g.lineTo(ox + 1, oy);
+    g.moveTo(ox + 4, oy + 4); g.lineTo(ox + 5, oy + 1);
+    g.stroke();
+    if (h < 0.025) {
+      g.fillStyle = h < 0.012 ? 'rgba(244,239,196,.55)' : 'rgba(238,214,160,.45)';
+      g.beginPath(); g.arc(ox + 7, oy + 6, 1.2, 0, 6.3); g.fill();
+    }
+  }
+
+  // rivière et lac, dessinés en courbes douces
+  const riverPath = grow => {
+    const p = new Path2D();
+    const y0 = -4, y1 = H + 4, st = 0.35;
+    for (let y = y0; y <= y1; y += st) {
+      const x = (riverCenterX(y) - 2.15 - grow + Math.sin(y * 2.2) * 0.13) * C;
+      if (y === y0) p.moveTo(x, y * C); else p.lineTo(x, y * C);
+    }
+    for (let y = y1; y >= y0; y -= st) {
+      const x = (riverCenterX(y) + 2.15 + grow + Math.sin(y * 1.85 + 1) * 0.13) * C;
+      p.lineTo(x, y * C);
+    }
+    p.closePath();
+    return p;
+  };
+  const lakePath = grow => {
+    const p = new Path2D();
+    const n = 96;
+    for (let k = 0; k <= n; k++) {
+      const a = k / n * Math.PI * 2;
+      const r = LAKE.r + grow + Math.sin(a * 5 + 0.6) * 0.17 + Math.sin(a * 9 + 1.7) * 0.09;
+      const x = (LAKE.x + Math.cos(a) * r) * C;
+      const y = (LAKE.y + Math.sin(a) * r) * C;
+      if (k === 0) p.moveTo(x, y); else p.lineTo(x, y);
+    }
+    p.closePath();
+    return p;
+  };
+  const shore = new Path2D();
+  shore.addPath(riverPath(0.52));
+  shore.addPath(lakePath(0.52));
+  g.fillStyle = '#c9bd90';
+  g.fill(shore);
+  const water = new Path2D();
+  water.addPath(riverPath(0));
+  water.addPath(lakePath(0));
+  g.fillStyle = PAL.waterDeep;
+  g.fill(water);
+  // reflets et profondeur
+  g.save();
+  g.clip(water);
+  const wg = g.createLinearGradient(0, 0, W * C, 0);
+  wg.addColorStop(0.55, 'rgba(89,157,181,.0)');
+  wg.addColorStop(0.8, 'rgba(108,177,197,.22)');
+  wg.addColorStop(1, 'rgba(80,143,168,.05)');
+  g.fillStyle = wg;
+  g.fillRect(0, 0, W * C, H * C);
+  g.fillStyle = 'rgba(27,72,92,.26)';
+  g.beginPath();
+  g.ellipse(LAKE.x * C, LAKE.y * C + 12, LAKE.r * 0.66 * C, LAKE.r * 0.52 * C, 0.2, 0, 6.3);
+  g.fill();
+  g.strokeStyle = 'rgba(212,238,241,.2)';
+  g.lineWidth = 1.5;
+  g.lineCap = 'round';
+  for (let k = 0; k < 150; k++) {
+    const x = hash2(k, 0, 121) * W * C;
+    const y = hash2(k, 0, 122) * H * C;
+    const w = 5 + hash2(k, 0, 123) * 16;
+    g.beginPath();
+    g.moveTo(x - w / 2, y);
+    g.quadraticCurveTo(x, y - 1.8, x + w / 2, y);
+    g.stroke();
+  }
+  g.restore();
+  g.strokeStyle = 'rgba(243,244,220,.4)';
+  g.lineWidth = 1.6;
+  g.stroke(water);
+
+  // ombres des ponts
+  g.fillStyle = 'rgba(10,18,20,.24)';
+  for (let i = 0; i < N; i++) {
+    if (!S.road[i] || !S.bridge[i]) continue;
+    const x = i % W, y = (i / W) | 0;
+    g.fillRect(x * C + 2, y * C + 5, C, C);
+  }
+
+  // chaussées
+  for (let i = 0; i < N; i++) {
+    if (!S.road[i]) continue;
+    const x = i % W, y = (i / W) | 0;
+    const h = hash2(x, y, 61);
+    g.fillStyle = h > 0.55 ? PAL.road : PAL.roadDark;
+    g.fillRect(x * C, y * C, C + 0.6, C + 0.6);
+  }
+  // bordures de trottoir (ombre + arête claire)
+  g.lineCap = 'butt';
+  for (let i = 0; i < N; i++) {
+    if (!S.road[i]) continue;
+    const x = i % W, y = (i / W) | 0;
+    const m = S.gmask[i];
+    for (let pass = 0; pass < 2; pass++) {
+      g.strokeStyle = pass ? PAL.curb : 'rgba(42,48,44,.5)';
+      g.lineWidth = pass ? 1.6 : 3.6;
+      g.beginPath();
+      if (!(m & 1)) { g.moveTo(x * C + 1, y * C + 2); g.lineTo(x * C + C - 1, y * C + 2); }
+      if (!(m & 4)) { g.moveTo(x * C + 1, y * C + C - 2); g.lineTo(x * C + C - 1, y * C + C - 2); }
+      if (!(m & 8)) { g.moveTo(x * C + 2, y * C + 1); g.lineTo(x * C + 2, y * C + C - 1); }
+      if (!(m & 2)) { g.moveTo(x * C + C - 2, y * C + 1); g.lineTo(x * C + C - 2, y * C + C - 1); }
+      g.stroke();
+    }
+  }
+  // tabliers et garde-corps des ponts
+  for (let i = 0; i < N; i++) {
+    if (!S.road[i] || !S.bridge[i]) continue;
+    const x = i % W, y = (i / W) | 0;
+    const m = S.gmask[i];
+    // piles dans l'eau
+    if ((x + y) % 3 === 0) {
+      g.fillStyle = 'rgba(45,52,56,.75)';
+      if (!(m & 1) && y > 0 && S.terrain[i - W]) g.fillRect(x * C + 5, y * C - 2, 6, 5);
+      if (!(m & 4) && y < H - 1 && S.terrain[i + W]) g.fillRect(x * C + 5, y * C + C - 3, 6, 5);
+      if (!(m & 8) && x > 0 && S.terrain[i - 1]) g.fillRect(x * C - 2, y * C + 5, 5, 6);
+      if (!(m & 2) && x < W - 1 && S.terrain[i + 1]) g.fillRect(x * C + C - 3, y * C + 5, 5, 6);
+    }
+    g.fillStyle = 'rgba(22,28,30,.34)';
+    g.fillRect(x * C + 2, y * C + 4, C - 2, C - 2);
+    g.fillStyle = PAL.bridge;
+    g.fillRect(x * C + 2, y * C + 2, C - 4, C - 4);
+    g.strokeStyle = PAL.bridgeEdge;
+    g.lineWidth = 1.4;
+    g.beginPath();
+    if (!(m & 1)) { g.moveTo(x * C + 2, y * C + 3); g.lineTo(x * C + C - 2, y * C + 3); }
+    if (!(m & 4)) { g.moveTo(x * C + 2, y * C + C - 3); g.lineTo(x * C + C - 2, y * C + C - 3); }
+    if (!(m & 8)) { g.moveTo(x * C + 3, y * C + 2); g.lineTo(x * C + 3, y * C + C - 2); }
+    if (!(m & 2)) { g.moveTo(x * C + C - 3, y * C + 2); g.lineTo(x * C + C - 3, y * C + C - 2); }
+    g.stroke();
+    g.strokeStyle = PAL.rail;
+    g.lineWidth = 2.2;
+    g.beginPath();
+    if (!(m & 1)) { g.moveTo(x * C + 3, y * C + 4); g.lineTo(x * C + C - 3, y * C + 4); }
+    if (!(m & 4)) { g.moveTo(x * C + 3, y * C + C - 4); g.lineTo(x * C + C - 3, y * C + C - 4); }
+    if (!(m & 8)) { g.moveTo(x * C + 4, y * C + 3); g.lineTo(x * C + 4, y * C + C - 3); }
+    if (!(m & 2)) { g.moveTo(x * C + C - 4, y * C + 3); g.lineTo(x * C + C - 4, y * C + C - 3); }
+    g.stroke();
+  }
+  // marquages au sol
+  g.strokeStyle = PAL.roadLine;
+  g.lineWidth = 1.6;
+  g.setLineDash([5, 6]);
+  g.lineCap = 'butt';
+  for (let i = 0; i < N; i++) {
+    if (!S.road[i] || S.deg[i] >= 3) continue;
+    const m = S.gmask[i];
+    if (!m) continue;
+    const cx = (i % W) * C + C / 2, cy = ((i / W) | 0) * C + C / 2;
+    g.beginPath();
+    if (m & 1) { g.moveTo(cx, cy); g.lineTo(cx, cy - C / 2); }
+    if (m & 2) { g.moveTo(cx, cy); g.lineTo(cx + C / 2, cy); }
+    if (m & 4) { g.moveTo(cx, cy); g.lineTo(cx, cy + C / 2); }
+    if (m & 8) { g.moveTo(cx, cy); g.lineTo(cx - C / 2, cy); }
+    g.stroke();
+  }
+  g.setLineDash([]);
+
+  // ombres des viaducs (double passe pour un bord doux)
+  g.fillStyle = 'rgba(8,14,12,.15)';
+  for (let i = 0; i < N; i++) {
+    if (!S.via[i]) continue;
+    const x = i % W, y = (i / W) | 0;
+    g.fillRect(x * C + 9, y * C + 12, C + 3, C + 3);
+  }
+  g.fillStyle = 'rgba(8,14,12,.3)';
+  for (let i = 0; i < N; i++) {
+    if (!S.via[i]) continue;
+    const x = i % W, y = (i / W) | 0;
+    g.fillRect(x * C + 5, y * C + 7, C + 1, C + 1);
+  }
+  // tabliers de viaduc
+  for (let i = 0; i < N; i++) {
+    if (!S.via[i]) continue;
+    const x = i % W, y = (i / W) | 0;
+    g.fillStyle = PAL.via;
+    g.fillRect(x * C, y * C, C + 0.5, C + 0.5);
+    g.fillStyle = 'rgba(255,250,235,.14)';
+    g.fillRect(x * C + 2, y * C + 2, C - 4, 3);
+    g.fillStyle = 'rgba(26,30,34,.16)';
+    g.fillRect(x * C + 2, y * C + C - 5, C - 4, 3);
+    const m = S.vmask[i];
+    g.strokeStyle = PAL.viaEdge;
+    g.lineWidth = 3;
+    g.beginPath();
+    if (!(m & 1)) { g.moveTo(x * C, y * C + 1.5); g.lineTo(x * C + C, y * C + 1.5); }
+    if (!(m & 4)) { g.moveTo(x * C, y * C + C - 1.5); g.lineTo(x * C + C, y * C + C - 1.5); }
+    if (!(m & 8)) { g.moveTo(x * C + 1.5, y * C); g.lineTo(x * C + 1.5, y * C + C); }
+    if (!(m & 2)) { g.moveTo(x * C + C - 1.5, y * C); g.lineTo(x * C + C - 1.5, y * C + C); }
+    g.stroke();
+    // liseré ambre côté vide
+    g.strokeStyle = 'rgba(255,206,100,.6)';
+    g.lineWidth = 1.4;
+    g.beginPath();
+    if (!(m & 1)) { g.moveTo(x * C + 3, y * C + 6.5); g.lineTo(x * C + C - 3, y * C + 6.5); }
+    if (!(m & 4)) { g.moveTo(x * C + 3, y * C + C - 6.5); g.lineTo(x * C + C - 3, y * C + C - 6.5); }
+    if (!(m & 8)) { g.moveTo(x * C + 6.5, y * C + 3); g.lineTo(x * C + 6.5, y * C + C - 3); }
+    if (!(m & 2)) { g.moveTo(x * C + C - 6.5, y * C + 3); g.lineTo(x * C + C - 6.5, y * C + C - 3); }
+    g.stroke();
+    // garde-corps
+    g.strokeStyle = PAL.rail;
+    g.lineWidth = 1.8;
+    g.beginPath();
+    if (!(m & 1)) { g.moveTo(x * C + 2.5, y * C + 4); g.lineTo(x * C + C - 2.5, y * C + 4); }
+    if (!(m & 4)) { g.moveTo(x * C + 2.5, y * C + C - 4); g.lineTo(x * C + C - 2.5, y * C + C - 4); }
+    if (!(m & 8)) { g.moveTo(x * C + 4, y * C + 2.5); g.lineTo(x * C + 4, y * C + C - 2.5); }
+    if (!(m & 2)) { g.moveTo(x * C + C - 4, y * C + 2.5); g.lineTo(x * C + C - 4, y * C + C - 2.5); }
+    g.stroke();
+    // rampe
+    if (S.ramp[i]) {
+      g.strokeStyle = 'rgba(255,216,122,.72)';
+      g.lineWidth = 2.4;
+      for (let k = -1; k <= 1; k++) {
+        g.beginPath();
+        g.moveTo(x * C + C / 2 + k * 5 - 4, y * C + C / 2 + 8);
+        g.lineTo(x * C + C / 2 + k * 5 + 4, y * C + C / 2 - 8);
+        g.stroke();
+      }
+    }
+  }
+  // marquage des viaducs
+  g.strokeStyle = PAL.viaLine;
+  g.lineWidth = 1.7;
+  g.setLineDash([7, 8]);
+  for (let i = 0; i < N; i++) {
+    if (!S.via[i] || popcount(S.vmask[i]) >= 3) continue;
+    const m = S.vmask[i];
+    if (!m) continue;
+    const cx = (i % W) * C + C / 2, cy = ((i / W) | 0) * C + C / 2;
+    g.beginPath();
+    if (m & 1) { g.moveTo(cx, cy); g.lineTo(cx, cy - C / 2); }
+    if (m & 2) { g.moveTo(cx, cy); g.lineTo(cx + C / 2, cy); }
+    if (m & 4) { g.moveTo(cx, cy); g.lineTo(cx, cy + C / 2); }
+    if (m & 8) { g.moveTo(cx, cy); g.lineTo(cx - C / 2, cy); }
+    g.stroke();
+  }
+  g.setLineDash([]);
+
+  // arbres
+  for (let i = 0; i < N; i++) {
+    if (!S.tree[i] || S.road[i] || S.via[i] || S.terrain[i]) continue;
+    const x = i % W, y = (i / W) | 0;
+    const h = hash2(x, y, 71);
+    const cx = x * C + C * (0.32 + h * 0.36);
+    const cy = y * C + C * (0.32 + hash2(x, y, 72) * 0.36);
+    const r = C * (0.17 + h * 0.1);
+    g.fillStyle = 'rgba(26,46,24,.24)';
+    g.beginPath(); g.ellipse(cx + 2.8, cy + 4, r * 1.18, r * 0.8, 0.5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = h > 0.5 ? '#5d8b4e' : '#527f46';
+    g.beginPath();
+    g.arc(cx - r * 0.42, cy + r * 0.15, r * 0.78, 0, 6.3);
+    g.arc(cx + r * 0.42, cy + r * 0.2, r * 0.72, 0, 6.3);
+    g.arc(cx, cy - r * 0.35, r * 0.86, 0, 6.3);
+    g.fill();
+    g.fillStyle = h > 0.5 ? '#75a263' : '#6a975a';
+    g.beginPath(); g.arc(cx - r * 0.3, cy - r * 0.35, r * 0.55, 0, 6.3); g.fill();
+    g.fillStyle = 'rgba(212,229,168,.22)';
+    g.beginPath(); g.arc(cx - r * 0.55, cy - r * 0.5, r * 0.3, 0, 6.3); g.fill();
+  }
+
+  // bord de carte
+  g.strokeStyle = 'rgba(18,26,24,.55)';
+  g.lineWidth = 6;
+  g.strokeRect(3, 3, W * C - 6, H * C - 6);
+}
+
+function buildShimmer() {
+  SHIMMER = [];
+  let tries = 0;
+  while (SHIMMER.length < 46 && tries++ < 3000) {
+    const i = (Math.random() * N) | 0;
+    if (!S.terrain[i]) continue;
+    SHIMMER.push({
+      x: (i % W) + 0.15 + Math.random() * 0.7,
+      y: ((i / W) | 0) + 0.15 + Math.random() * 0.7,
+      w: 0.16 + Math.random() * 0.26,
+      p: Math.random() * 6.28
+    });
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Caméra
+   --------------------------------------------------------------------- */
+function measurePlayRect() {
+  const hud = $('#hud').getBoundingClientRect();
+  const bar = $('#bar').getBoundingClientRect();
+  const top = Math.max(70, hud.bottom + 9);
+  const bottom = Math.min(bar.top - 8, VH - 50);
+  playRect.x = 8;
+  playRect.y = top;
+  playRect.w = Math.max(100, VW - 16);
+  playRect.h = Math.max(120, bottom - top);
+}
+function fitScale() {
+  return Math.min(playRect.w / W, playRect.h / H) * 0.995;
+}
+function clampCam() {
+  cam.zoom = clamp(cam.zoom, 1, 3.5);
+  const s = fitScale() * cam.zoom;
+  const visW = playRect.w / s, visH = playRect.h / s;
+  cam.cx = visW >= W ? W / 2 : clamp(cam.cx, visW / 2, W - visW / 2);
+  cam.cy = visH >= H ? H / 2 : clamp(cam.cy, visH / 2, H - visH / 2);
+}
+function updateCamera() {
+  cam.scale = fitScale() * cam.zoom;
+  const mw = W * cam.scale, mh = H * cam.scale;
+  cam.ox = playRect.x + (playRect.w - mw) / 2 - (cam.cx - W / 2) * cam.scale;
+  cam.oy = playRect.y + (playRect.h - mh) / 2 - (cam.cy - H / 2) * cam.scale;
+}
+function screenToWorld(sx, sy) {
+  return { x: (sx - cam.ox) / cam.scale, y: (sy - cam.oy) / cam.scale };
+}
+function screenToCell(sx, sy) {
+  const w = screenToWorld(sx, sy);
+  const x = Math.floor(w.x), y = Math.floor(w.y);
+  if (x < 0 || x >= W || y < 0 || y >= H) return null;
+  return { x, y, i: y * W + x };
+}
+function recenter() {
+  cam.zoom = 1; cam.cx = W / 2; cam.cy = H / 2;
+  clampCam(); updateCamera();
+}
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  VW = Math.max(320, window.innerWidth);
+  VH = Math.max(320, window.innerHeight);
+  cv.width = Math.round(VW * dpr);
+  cv.height = Math.round(VH * dpr);
+  cv.style.width = VW + 'px';
+  cv.style.height = VH + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  measurePlayRect();
+  clampCam();
+  updateCamera();
+}
+
+/* ---------------------------------------------------------------------
+   Dessin dynamique
+   --------------------------------------------------------------------- */
+function drawBuilding(b, scale) {
+  const cx = b.x + 0.5, cy = b.y + 0.5;
+  const w = 0.84 * scale, h = 0.84 * scale;
+  const x0 = -w / 2, y0 = -h / 2;
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  // ombre portée
+  ctx.fillStyle = 'rgba(9,16,13,.30)';
+  roundRect(ctx, x0 + 0.06, y0 + 0.085, w, h, 0.055);
+  ctx.fill();
+
+  if (b.kind === 'park') {
+    ctx.fillStyle = '#6fa36a';
+    roundRect(ctx, x0, y0, w, h, 0.07);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(20,45,24,.3)';
+    ctx.lineWidth = 0.025;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,235,.055)';
+    roundRect(ctx, x0 + 0.05, y0 + 0.05, w - 0.1, h - 0.1, 0.05);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(232,220,180,.72)';
+    ctx.lineWidth = 0.07;
+    ctx.beginPath();
+    ctx.moveTo(x0 + 0.09, -0.02);
+    ctx.lineTo(-x0 - 0.08, -0.02);
+    ctx.moveTo(0.02, y0 + 0.07);
+    ctx.lineTo(0.02, -y0 - 0.07);
+    ctx.stroke();
+    const rr = 0.13;
+    for (let k = 0; k < 3; k++) {
+      const tx = k === 0 ? -0.2 : k === 1 ? 0.2 : 0.17;
+      const ty = k === 0 ? -0.19 : k === 1 ? -0.16 : 0.19;
+      ctx.fillStyle = 'rgba(30,52,28,.22)';
+      ctx.beginPath(); ctx.arc(tx + 0.025, ty + 0.03, rr, 0, 6.3); ctx.fill();
+      ctx.fillStyle = k === 2 ? '#5a884e' : '#699a5a';
+      ctx.beginPath(); ctx.arc(tx, ty, rr, 0, 6.3); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,220,.16)';
+      ctx.beginPath(); ctx.arc(tx - rr * 0.3, ty - rr * 0.3, rr * 0.5, 0, 6.3); ctx.fill();
+    }
+  } else {
+    // petit soubassement clair
+    ctx.fillStyle = 'rgba(245,238,214,.34)';
+    roundRect(ctx, x0 - 0.022, y0 - 0.022, w + 0.044, h + 0.044, 0.06);
+    ctx.fill();
+    // toiture
+    ctx.fillStyle = b.color;
+    roundRect(ctx, x0, y0, w, h, 0.05);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(18,20,16,.38)';
+    ctx.lineWidth = 0.024;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,248,225,.18)';
+    ctx.fillRect(x0 + 0.055, y0 + 0.05, w - 0.11, 0.045);
+    ctx.fillStyle = 'rgba(18,20,16,.12)';
+    ctx.fillRect(x0 + 0.055, y0 + h - 0.095, w - 0.11, 0.045);
+
+    if (b.kind === 'home') {
+      // toit à deux pans + cheminée
+      ctx.strokeStyle = 'rgba(66,32,18,.45)';
+      ctx.lineWidth = 0.03;
+      ctx.beginPath();
+      ctx.moveTo(x0 + 0.09, -0.03);
+      ctx.lineTo(-x0 - 0.09, -0.03);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(63,40,26,.55)';
+      const chx = w * (b.hs > 0.5 ? 0.23 : -0.23), chy = -h * 0.26;
+      ctx.fillRect(chx - 0.035, chy - 0.035, 0.07, 0.07);
+      // jardinet d'angle
+      if (b.h > 0.42) {
+        ctx.fillStyle = 'rgba(94,137,78,.72)';
+        const gx = b.hs > 0.5 ? x0 + 0.055 : -x0 - 0.2;
+        ctx.fillRect(gx, -y0 - 0.2, 0.145, 0.14);
+      }
+    } else if (b.kind === 'office') {
+      // verrières en grille
+      ctx.fillStyle = 'rgba(226,239,241,.42)';
+      ctx.fillRect(x0 + 0.12, y0 + 0.12, w - 0.24, h - 0.24);
+      ctx.strokeStyle = 'rgba(50,72,84,.42)';
+      ctx.lineWidth = 0.018;
+      ctx.beginPath();
+      ctx.moveTo(0, y0 + 0.12); ctx.lineTo(0, y0 + h - 0.12);
+      ctx.moveTo(x0 + 0.12, 0); ctx.lineTo(x0 + w - 0.12, 0);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(36,52,60,.28)';
+      ctx.fillRect(x0 + 0.08, y0 + h - 0.19, w - 0.16, 0.06);
+    } else if (b.kind === 'shop') {
+      // auvent côté rue
+      const side = accessSide(b);
+      ctx.fillStyle = 'rgba(255,247,221,.7)';
+      if (side === 0) ctx.fillRect(x0 + 0.07, y0 + 0.06, w - 0.14, 0.075);
+      else if (side === 2) ctx.fillRect(x0 + 0.07, -y0 - 0.135, w - 0.14, 0.075);
+      else if (side === 1) ctx.fillRect(-x0 - 0.135, y0 + 0.07, 0.075, h - 0.14);
+      else ctx.fillRect(x0 + 0.06, y0 + 0.07, 0.075, h - 0.14);
+    } else if (b.kind === 'factory') {
+      ctx.fillStyle = 'rgba(240,238,220,.55)';
+      ctx.fillRect(x0 + 0.08, y0 + 0.12, w * 0.33, h * 0.28);
+      ctx.fillRect(-x0 - 0.08 - w * 0.33, y0 + 0.12, w * 0.33, h * 0.28);
+      ctx.strokeStyle = 'rgba(40,42,40,.3)';
+      ctx.lineWidth = 0.02;
+      ctx.strokeRect(x0 + 0.08, y0 + 0.12, w * 0.33, h * 0.28);
+      ctx.strokeRect(-x0 - 0.08 - w * 0.33, y0 + 0.12, w * 0.33, h * 0.28);
+    }
+  }
+  ctx.restore();
+}
+
+function accessSide(b) {
+  if (b.access < 0) return 2;
+  const ax = b.access % W, ay = (b.access / W) | 0;
+  if (ax > b.x) return 1;
+  if (ax < b.x) return 3;
+  if (ay > b.y) return 2;
+  return 0;
+}
+
+function drawBuildings(night) {
+  for (const b of S.buildings.values()) {
+    const age = S.time - b.born;
+    let sc = 1, alpha = 1;
+    if (age < 0.75) {
+      const t = clamp(age / 0.75, 0, 1);
+      sc = 0.55 + 0.45 * (1 - (1 - t) * (1 - t));
+      alpha = Math.min(1, t * 2.2);
+    }
+    ctx.globalAlpha = alpha;
+    drawBuilding(b, sc);
+    ctx.globalAlpha = 1;
+    if (age < 1.1) {
+      ctx.strokeStyle = `rgba(255,216,122,${0.55 * (1 - age / 1.1)})`;
+      ctx.lineWidth = 0.045;
+      roundRect(ctx, b.x + 0.09, b.y + 0.09, 0.82, 0.82, 0.07);
+      ctx.stroke();
+    }
+  }
+}
+
+function drawBuildingLights(night) {
+  if (night < 0.18) return;
+  for (const b of S.buildings.values()) {
+    if (b.kind === 'park') continue;
+    const x = b.x + 0.22 + b.h * 0.5;
+    const y = b.y + 0.2 + b.hs * 0.52;
+    ctx.fillStyle = `rgba(255,211,126,${0.62 * night})`;
+    ctx.fillRect(x, y, 0.09, 0.09);
+    if (b.kind === 'office') {
+      ctx.fillStyle = `rgba(255,211,126,${0.4 * night})`;
+      ctx.fillRect(x + 0.18, y - 0.05, 0.07, 0.07);
+    }
+  }
+  // lampadaires aux carrefours
+  for (const i of S.roadCells) {
+    if (S.deg[i] < 3) continue;
+    const x = (i % W) + 0.5, y = ((i / W) | 0) + 0.5;
+    ctx.fillStyle = `rgba(255,201,110,${0.05 * night})`;
+    ctx.beginPath(); ctx.arc(x, y, 0.55, 0, 6.3); ctx.fill();
+    ctx.fillStyle = `rgba(255,220,150,${0.76 * night})`;
+    ctx.fillRect(x - 0.035, y - 0.035, 0.07, 0.07);
+  }
+}
+
+function drawWaterFX() {
+  if (!SHIMMER.length) return;
+  const t = S.time;
+  ctx.strokeStyle = 'rgba(214,240,242,.34)';
+  ctx.lineWidth = 0.05;
+  ctx.lineCap = 'round';
+  for (const s of SHIMMER) {
+    const ci = (((s.y) | 0) * W + ((s.x) | 0));
+    if (S.road[ci] || S.via[ci]) continue;
+    const a = Math.sin(t * 0.9 + s.p) * 0.5 + 0.5;
+    if (a < 0.4) continue;
+    ctx.globalAlpha = (a - 0.4) * 0.55;
+    ctx.beginPath();
+    ctx.moveTo(s.x - s.w / 2, s.y);
+    ctx.quadraticCurveTo(s.x, s.y - 0.07, s.x + s.w / 2, s.y);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawCar(car, night) {
+  const L = car.kind === 'truck' ? 0.76 : 0.62;
+  const Wd = car.kind === 'truck' ? 0.32 : 0.29;
+  ctx.save();
+  ctx.translate(car.x, car.y);
+  ctx.rotate(car.angle);
+  // ombre
+  ctx.fillStyle = 'rgba(8,14,12,.3)';
+  roundRect(ctx, -L / 2 + 0.055, -Wd / 2 + 0.075, L, Wd, 0.075);
+  ctx.fill();
+  // carrosserie
+  ctx.fillStyle = car.color;
+  roundRect(ctx, -L / 2, -Wd / 2, L, Wd, 0.075);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(20,30,28,.5)';
+  ctx.lineWidth = 0.016;
+  ctx.stroke();
+  // toit / pare-brise
+  ctx.fillStyle = 'rgba(26,39,44,.78)';
+  if (car.kind === 'truck') {
+    ctx.fillRect(L * 0.12, -Wd / 2 + 0.035, L * 0.22, Wd - 0.07);
+    ctx.fillStyle = 'rgba(241,238,224,.55)';
+    ctx.fillRect(-L * 0.44, -Wd / 2 + 0.045, L * 0.52, Wd - 0.09);
+    ctx.strokeStyle = 'rgba(80,74,58,.35)';
+    ctx.lineWidth = 0.014;
+    ctx.strokeRect(-L * 0.44, -Wd / 2 + 0.045, L * 0.52, Wd - 0.09);
+  } else {
+    ctx.fillRect(-L * 0.02, -Wd / 2 + 0.045, L * 0.22, Wd - 0.09);
+    ctx.fillStyle = 'rgba(255,255,255,.34)';
+    ctx.fillRect(-L * 0.36, -Wd / 2 + 0.055, L * 0.22, Wd - 0.11);
+  }
+  // feux arrière
+  ctx.fillStyle = 'rgba(240,90,70,.8)';
+  ctx.fillRect(-L / 2 + 0.012, -Wd / 2 + 0.035, 0.035, 0.05);
+  ctx.fillRect(-L / 2 + 0.012, Wd / 2 - 0.085, 0.035, 0.05);
+  if (night > 0.32) {
+    ctx.fillStyle = `rgba(255,240,190,${0.9 * night})`;
+    ctx.fillRect(L / 2 - 0.045, -Wd / 2 + 0.035, 0.05, 0.06);
+    ctx.fillRect(L / 2 - 0.045, Wd / 2 - 0.095, 0.05, 0.06);
+    ctx.fillStyle = `rgba(255,226,150,${0.14 * night})`;
+    ctx.beginPath();
+    ctx.moveTo(L / 2, -0.09);
+    ctx.lineTo(L / 2 + 0.44, -0.22);
+    ctx.lineTo(L / 2 + 0.44, 0.22);
+    ctx.lineTo(L / 2, 0.09);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawJamMarks() {
+  if (S.flow > 72) return;
+  const pulse = 0.55 + 0.45 * Math.sin(S.time * 4);
+  for (const i of S.roadCells) {
+    if (S.deg[i] < 3 || S.occ[i] < 3) continue;
+    const x = (i % W) + 0.5, y = ((i / W) | 0) + 0.5;
+    ctx.strokeStyle = `rgba(255,112,92,${0.2 + 0.28 * pulse})`;
+    ctx.lineWidth = 0.06;
+    ctx.beginPath();
+    ctx.arc(x, y, 0.33 + 0.06 * pulse, 0, 6.3);
+    ctx.stroke();
+  }
+}
+
+function drawPreview() {
+  if (hoverCell >= 0 && !dragState) {
+    const i = hoverCell, x = i % W, y = (i / W) | 0;
+    ctx.fillStyle = 'rgba(255,216,122,.10)';
+    ctx.strokeStyle = 'rgba(255,216,122,.4)';
+    ctx.lineWidth = 0.04;
+    roundRect(ctx, x + 0.04, y + 0.04, 0.92, 0.92, 0.08);
+    ctx.fill(); ctx.stroke();
+  }
+  if (!dragState || !dragState.plan) return;
+  const p = dragState.plan;
+  const col = p.valid ? '#8be0a5' : '#ff7d6b';
+  for (const i of p.cells) {
+    const x = i % W, y = (i / W) | 0;
+    ctx.fillStyle = p.valid ? 'rgba(139,224,165,.26)' : 'rgba(255,125,107,.24)';
+    ctx.fillRect(x + 0.08, y + 0.08, 0.84, 0.84);
+  }
+  ctx.strokeStyle = col;
+  ctx.lineWidth = 0.055;
+  ctx.setLineDash([0.16, 0.12]);
+  ctx.beginPath();
+  for (let k = 0; k < p.cells.length; k++) {
+    const i = p.cells[k];
+    const x = (i % W) + 0.5, y = ((i / W) | 0) + 0.5;
+    if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+  const a = p.cells[0], b = p.cells[p.cells.length - 1];
+  ctx.fillStyle = col;
+  for (const i of [a, b]) {
+    ctx.beginPath();
+    ctx.arc((i % W) + 0.5, ((i / W) | 0) + 0.5, 0.1, 0, 6.3);
+    ctx.fill();
+  }
+}
+
+function render() {
+  const g = ctx;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const bg = g.createLinearGradient(0, 0, 0, VH);
+  bg.addColorStop(0, '#192123');
+  bg.addColorStop(0.55, '#131a1b');
+  bg.addColorStop(1, '#0e1314');
+  g.fillStyle = bg;
+  g.fillRect(0, 0, VW, VH);
+  // trame discrète en fond de table
+  g.fillStyle = 'rgba(255,255,255,.026)';
+  for (let y = 18; y < VH; y += 30) {
+    for (let x = 18; x < VW; x += 30) g.fillRect(x, y, 1.2, 1.2);
+  }
+  const mw = W * cam.scale, mh = H * cam.scale;
+  const mr = Math.max(4, Math.min(18, cam.scale * 0.5));
+  // halo doux derrière la carte
+  g.save();
+  g.shadowColor = 'rgba(0,0,0,.6)';
+  g.shadowBlur = 34;
+  g.shadowOffsetY = 14;
+  g.fillStyle = '#2c3733';
+  roundRect(g, cam.ox, cam.oy, mw, mh, mr);
+  g.fill();
+  g.restore();
+
+  g.save();
+  roundRect(g, cam.ox, cam.oy, mw, mh, mr);
+  g.clip();
+  g.imageSmoothingEnabled = true;
+  g.drawImage(terrainCanvas, cam.ox, cam.oy, mw, mh);
+  g.translate(cam.ox, cam.oy);
+  g.scale(cam.scale, cam.scale);
+
+  const t = S.dayTime;
+  const daylight = clamp(0.5 + 0.5 * Math.sin((t / DAY_LEN) * Math.PI * 2), 0, 1);
+  const night = Math.pow(1 - daylight, 1.25) * 1.0;
+
+  drawWaterFX();
+  drawBuildings(night);
+  if (night > 0.03) {
+    g.fillStyle = `rgba(10,20,38,${0.34 * night})`;
+    g.fillRect(0, 0, W, H);
+  }
+  drawBuildingLights(night);
+  drawJamMarks();
+  for (const car of S.cars) drawCar(car, night);
+  drawPreview();
+
+  g.restore();
+
+  // cadre de la carte
+  roundRect(g, cam.ox + 0.5, cam.oy + 0.5, mw - 1, mh - 1, mr);
+  g.strokeStyle = 'rgba(0,0,0,.42)';
+  g.lineWidth = 1.5;
+  g.stroke();
+  roundRect(g, cam.ox + 1.5, cam.oy + 1.5, mw - 3, mh - 3, Math.max(2, mr - 1));
+  g.strokeStyle = 'rgba(255,255,255,.07)';
+  g.lineWidth = 1;
+  g.stroke();
+}
+
+/* ---------------------------------------------------------------------
+   Construction
+   --------------------------------------------------------------------- */
+const TOOL_COST = { route: 8, bridge: 8, bridgeWater: 40, via: 55, bulldoze: 2 };
+
+function strokeCells(a, b) {
+  const out = [];
+  let x = a.x, y = a.y;
+  out.push(y * W + x);
+  const dx = b.x - a.x, dy = b.y - a.y;
+  if (Math.abs(dx) >= Math.abs(dy)) {
+    const sx = Math.sign(dx);
+    for (let k = 0; k < Math.abs(dx); k++) { x += sx; out.push(y * W + x); }
+    if (Math.abs(dy) > 1) {
+      const sy = Math.sign(dy);
+      for (let k = 0; k < Math.abs(dy); k++) { y += sy; out.push(y * W + x); }
+    }
+  } else {
+    const sy = Math.sign(dy);
+    for (let k = 0; k < Math.abs(dy); k++) { y += sy; out.push(y * W + x); }
+    if (Math.abs(dx) > 1) {
+      const sx = Math.sign(dx);
+      for (let k = 0; k < Math.abs(dx); k++) { x += sx; out.push(y * W + x); }
+    }
+  }
+  // dédoublonnage en gardant l'ordre
+  const seen = new Set();
+  return out.filter(i => { if (seen.has(i)) return false; seen.add(i); return true; });
+}
+
+function touchesRoad(i, exclude) {
+  if (S.road[i] || S.via[i]) return true;
+  const x = i % W, y = (i / W) | 0;
+  for (const [dx, dy] of DIRS) {
+    const nx = x + dx, ny = y + dy;
+    if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+    const j = ny * W + nx;
+    if (exclude && exclude.has(j)) continue;
+    if (S.road[j] || S.via[j]) return true;
+  }
+  return false;
+}
+
+function planStroke(a, b, tool) {
+  const cells = strokeCells(a, b);
+  let cost = 0, valid = true, reason = '', built = 0, removed = 0, waterCells = 0, removedBuildings = 0;
+  const set = new Set(cells);
+  for (const i of cells) {
+    const hasBuilding = S.buildings.has(i);
+    if (hasBuilding && tool !== 'bulldoze') { valid = false; reason = 'Un bâtiment bloque'; break; }
+    if (tool === 'route') {
+      if (S.terrain[i] && !S.road[i]) { valid = false; reason = 'Il faut un pont pour l’eau'; break; }
+      if (!S.road[i]) { cost += TOOL_COST.route; built++; }
+    } else if (tool === 'bridge') {
+      if (S.terrain[i]) waterCells++;
+      if (!S.road[i]) { cost += TOOL_COST.bridge + (S.terrain[i] ? TOOL_COST.bridgeWater : 0); built++; }
+    } else if (tool === 'via') {
+      if (!S.via[i]) { cost += TOOL_COST.via; built++; }
+    } else if (tool === 'bulldoze') {
+      if (hasBuilding) removedBuildings++;
+      else if (S.road[i] || S.via[i]) { cost -= TOOL_COST.bulldoze; removed++; }
+    }
+  }
+  if (valid && tool === 'via') {
+    const first = cells[0], last = cells[cells.length - 1];
+    if (!touchesRoad(first, set)) { valid = false; reason = 'Extrémité à relier à une route'; }
+    else if (!touchesRoad(last, set)) { valid = false; reason = 'Extrémité à relier à une route'; }
+  }
+  if (valid && built === 0 && removed === 0 && removedBuildings === 0) { valid = false; reason = 'Rien à construire'; }
+  if (valid && cost > S.money) { valid = false; reason = `Fonds insuffisants (${fmt(cost)} €)`; }
+  return { cells, cost, valid, reason, built, removed, removedBuildings, waterCells, tool };
+}
+
+function applyStroke(plan) {
+  if (!plan || !plan.valid) return false;
+  const tool = plan.tool;
+  if (plan.cost > 0) S.money = Math.max(0, S.money - plan.cost);
+  else S.money = Math.max(0, S.money + Math.abs(plan.cost));
+
+  if (tool === 'bulldoze') {
+    for (const i of plan.cells) {
+      if (S.via[i]) {
+        S.via[i] = 0; S.ramp[i] = 0;
+      } else if (S.road[i]) {
+        S.road[i] = 0; S.bridge[i] = 0;
+        S.tree[i] = 0;
+      } else {
+        const b = S.buildings.get(i);
+        if (b) removeBuilding(b);
+      }
+    }
+    recomputeTotals();
+  } else {
+    for (const i of plan.cells) {
+      if (tool === 'route') {
+        S.road[i] = 1; S.tree[i] = 0;
+      } else if (tool === 'bridge') {
+        if (!S.road[i]) {
+          S.road[i] = 1; S.tree[i] = 0;
+          S.bridge[i] = S.terrain[i] ? 1 : 0;
+        }
+      } else if (tool === 'via') {
+        S.via[i] = 1;
+        S.tree[i] = 0;
+      }
+    }
+    if (tool === 'via' && plan.cells.length) {
+      S.ramp[plan.cells[0]] = 1;
+      S.ramp[plan.cells[plan.cells.length - 1]] = 1;
+    }
+  }
+  rebuildNet();
+  purgeCars();
+  renderTerrain();
+  updateHud(true);
+  saveGame();
+  sfx(tool === 'bulldoze' ? 'demolish' : tool === 'via' ? 'via' : tool === 'bridge' ? 'bridge' : 'road');
+  return true;
+}
+
+/* ---------------------------------------------------------------------
+   Entrées
+   --------------------------------------------------------------------- */
+function pointerPos(e) {
+  const r = cv.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+
+function startDrag(cell) {
+  if (!cell) return;
+  dragState = { a: cell, b: cell, plan: planStroke(cell, cell, currentTool) };
+  hideTip();
+}
+
+function updateDrag(cell) {
+  if (!dragState || !cell) return;
+  dragState.b = cell;
+  dragState.plan = planStroke(dragState.a, cell, currentTool);
+  showPlanTip(dragState.plan, lastPointer);
+}
+
+function endDrag(commit) {
+  if (!dragState) return;
+  const plan = dragState.plan;
+  dragState = null;
+  hideTip();
+  if (commit && plan) applyStroke(plan);
+}
+
+let lastPointer = { x: 0, y: 0 };
+
+cv.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  initAudio();
+  cv.setPointerCapture(e.pointerId);
+  const p = pointerPos(e);
+  lastPointer = p;
+  pointers.set(e.pointerId, p);
+  if (pointers.size === 2) {
+    const pts = [...pointers.values()];
+    pinchState = { mid: { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 }, dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) };
+    dragState = null;
+    hideTip();
+    return;
+  }
+  if (pointers.size > 2) return;
+  const cell = screenToCell(p.x, p.y);
+  startDrag(cell);
+});
+
+cv.addEventListener('pointermove', e => {
+  const p = pointerPos(e);
+  lastPointer = p;
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, p);
+  const cell = screenToCell(p.x, p.y);
+  hoverCell = cell ? cell.i : -1;
+
+  if (pointers.size >= 2) {
+    const pts = [...pointers.values()];
+    const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+    const dist = Math.max(1, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y));
+    if (pinchState) {
+      const before = screenToWorld(pinchState.mid.x, pinchState.mid.y);
+      const f = clamp(dist / pinchState.dist, 0.75, 1.33);
+      cam.zoom = clamp(cam.zoom * f, 1, 3.5);
+      clampCam();
+      updateCamera();
+      const after = screenToWorld(pinchState.mid.x, pinchState.mid.y);
+      cam.cx += before.x - after.x;
+      cam.cy += before.y - after.y;
+      cam.cx -= (mid.x - pinchState.mid.x) / cam.scale;
+      cam.cy -= (mid.y - pinchState.mid.y) / cam.scale;
+      clampCam();
+      updateCamera();
+      pinchState = { mid, dist };
+    }
+    return;
+  }
+
+  if (dragState) updateDrag(cell);
+  else if (pointers.size === 0) hideTip();
+});
+
+function finishPointer(e, commit) {
+  if (pointers.has(e.pointerId)) {
+    const p = pointers.get(e.pointerId);
+    lastPointer = p;
+  }
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) pinchState = null;
+  if (pointers.size === 0) {
+    if (dragState) {
+      const cell = screenToCell(lastPointer.x, lastPointer.y);
+      if (cell) dragState.plan = planStroke(dragState.a, cell, currentTool);
+      endDrag(commit);
+    }
+  }
+}
+cv.addEventListener('pointerup', e => {
+  const wasSingle = pointers.size === 1;
+  finishPointer(e, wasSingle);
+});
+cv.addEventListener('pointercancel', e => finishPointer(e, false));
+cv.addEventListener('pointerleave', () => {
+  if (!pointers.size) { hoverCell = -1; hideTip(); }
+});
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  initAudio();
+  const before = screenToWorld(e.clientX, e.clientY);
+  cam.zoom = clamp(cam.zoom * Math.exp(-e.deltaY * 0.0014), 1, 3.5);
+  clampCam(); updateCamera();
+  const after = screenToWorld(e.clientX, e.clientY);
+  cam.cx += before.x - after.x;
+  cam.cy += before.y - after.y;
+  clampCam(); updateCamera();
+}, { passive: false });
+cv.addEventListener('dblclick', e => e.preventDefault());
+
+window.addEventListener('resize', () => { resize(); });
+window.addEventListener('orientationchange', () => setTimeout(resize, 120));
+/* ---------------------------------------------------------------------
+   Interface, son, sauvegarde
+   --------------------------------------------------------------------- */
+const params = new URLSearchParams(location.search);
+let currentTool = 'route';
+let uiPause = false;
+let hudAcc = 0;
+let muted = false;
+try { muted = localStorage.getItem(SOUND_KEY) === '0'; } catch (e) {}
+let actx = null;
+
+function initAudio() {
+  if (!actx) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) actx = new AC();
+    } catch (e) { actx = null; }
+  }
+  if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
+}
+
+function beep(freq, dur, type, gain, delay) {
+  if (!actx || muted) return;
+  const t0 = actx.currentTime + (delay || 0);
+  const o = actx.createOscillator();
+  const g = actx.createGain();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(freq, t0);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain || 0.03), t0 + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g);
+  g.connect(actx.destination);
+  o.start(t0);
+  o.stop(t0 + dur + 0.03);
+}
+
+function sfx(kind) {
+  if (muted) return;
+  initAudio();
+  if (!actx) return;
+  if (kind === 'road') beep(420, 0.075, 'triangle', 0.022);
+  else if (kind === 'bridge') { beep(190, 0.14, 'sine', 0.045); beep(280, 0.09, 'triangle', 0.018, 0.05); }
+  else if (kind === 'via') { beep(300, 0.08, 'square', 0.014); beep(520, 0.11, 'triangle', 0.02, 0.055); }
+  else if (kind === 'demolish') beep(120, 0.11, 'sawtooth', 0.028);
+  else if (kind === 'bad') beep(105, 0.17, 'square', 0.028);
+  else if (kind === 'level') [523, 659, 784, 1046].forEach((f, i) => beep(f, 0.16, 'triangle', 0.03, i * 0.085));
+}
+
+function toast(title, sub, cls) {
+  const wrap = $('#toasts');
+  if (!wrap) return;
+  const el = document.createElement('div');
+  el.className = 'toast' + (cls ? ' ' + cls : '');
+  const bulb = document.createElement('span');
+  bulb.className = 'bulb';
+  const box = document.createElement('div');
+  const b = document.createElement('b');
+  b.textContent = title;
+  box.appendChild(b);
+  if (sub) {
+    const sp = document.createElement('span');
+    sp.textContent = sub;
+    box.appendChild(sp);
+  }
+  el.appendChild(bulb);
+  el.appendChild(box);
+  wrap.appendChild(el);
+  while (wrap.children.length > 3) wrap.firstElementChild.remove();
+  setTimeout(() => el.remove(), 3900);
+}
+
+function updateHud() {
+  if (!S) return;
+  const pop = Math.round(S.population);
+  $('#statPop').textContent = fmt(pop);
+  $('#statMoney').textContent = fmt(S.money) + ' €';
+  $('#statFlow').textContent = String(Math.round(S.flow));
+  $('#flowBar').style.width = S.flow.toFixed(1) + '%';
+  const chip = $('#flowChip');
+  chip.classList.toggle('good', S.flow >= 62);
+  chip.classList.toggle('warn', S.flow < 62 && S.flow >= 38);
+  chip.classList.toggle('bad', S.flow < 38);
+  $('#phaseName').textContent = PHASES[S.phase].name;
+  const next = PHASES[S.phase + 1];
+  if (next) {
+    const a = PHASES[S.phase].pop, b = next.pop;
+    const frac = clamp((pop - a) / Math.max(1, b - a), 0, 1);
+    $('#objLabel').textContent = next.name + ' · ' + fmt(Math.min(pop, b)) + '/' + fmt(b);
+    $('#objBar').style.width = (frac * 100).toFixed(1) + '%';
+    const ml = $('#mObjLabel'), mb = $('#mObjBar');
+    if (ml) ml.textContent = next.name + ' · ' + fmt(Math.min(pop, b)) + '/' + fmt(b);
+    if (mb) mb.style.width = (frac * 100).toFixed(1) + '%';
+  } else {
+    $('#objLabel').textContent = 'Métropole · ' + fmt(pop) + ' hab.';
+    $('#objBar').style.width = '100%';
+    const ml = $('#mObjLabel'), mb = $('#mObjBar');
+    if (ml) ml.textContent = 'Métropole · ' + fmt(pop) + ' hab.';
+    if (mb) mb.style.width = '100%';
+  }
+  document.querySelectorAll('.tool').forEach(b => {
+    const t = b.dataset.tool;
+    const poor = t === 'route' ? S.money < 8 : t === 'via' ? S.money < 55 : false;
+    b.classList.toggle('poor', poor);
+  });
+  const snd = $('#menu [data-act="sound"]');
+  if (snd) snd.textContent = 'Son : ' + (muted ? 'coupé' : 'activé');
+}
+
+function showPlanTip(plan, p) {
+  const tip = $('#tip');
+  if (!tip) return;
+  const bad = !plan.valid;
+  let txt = '';
+  if (bad) txt = plan.reason;
+  else if (plan.tool === 'bulldoze') {
+    txt = 'Démolir';
+    if (plan.removed) txt += ' · +' + fmt(-plan.cost) + ' €';
+    if (plan.removedBuildings) txt += ' · ' + plan.removedBuildings + ' bâtiment' + (plan.removedBuildings > 1 ? 's' : '');
+  } else {
+    const n = plan.built;
+    txt = n + ' case' + (n > 1 ? 's' : '') + ' · ' + fmt(plan.cost) + ' €';
+    if (plan.tool === 'bridge' && plan.waterCells) txt += ' <small>dont ' + plan.waterCells + ' sur l’eau</small>';
+  }
+  tip.innerHTML = txt;
+  tip.style.left = p.x + 'px';
+  tip.style.top = p.y + 'px';
+  tip.style.display = 'block';
+  tip.classList.toggle('bad', bad);
+}
+function hideTip() {
+  const tip = $('#tip');
+  if (tip) tip.style.display = 'none';
+}
+
+function setSpeed(n) {
+  if (!S) return;
+  S.speed = n;
+  S.paused = n === 0;
+  document.querySelectorAll('.tbtn').forEach(b => b.classList.toggle('sel', Number(b.dataset.speed) === n));
+  $('#paused').classList.toggle('on', n === 0 && S.started && !uiPause);
+}
+
+function selectTool(t) {
+  currentTool = t;
+  document.querySelectorAll('.tool').forEach(b => b.classList.toggle('sel', b.dataset.tool === t));
+  hideTip();
+}
+
+function anySheetOpen() {
+  return !!document.querySelector('.sheet.on');
+}
+function openHelp() {
+  uiPause = true;
+  hideTip();
+  $('#help').classList.add('on');
+}
+function openNewCity() {
+  uiPause = true;
+  hideTip();
+  $('#newCity').classList.add('on');
+}
+function closeSheet(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('on');
+  if (!anySheetOpen() && S && S.started) uiPause = false;
+  const p = $('#paused');
+  if (p) p.classList.toggle('on', S && S.paused && S.started && !uiPause);
+}
+
+function hideIntro() {
+  const el = $('#intro');
+  if (el) el.classList.remove('on');
+}
+
+function startNewCity(seed) {
+  hideIntro();
+  document.querySelectorAll('.sheet.on').forEach(el => el.classList.remove('on'));
+  uiPause = false;
+  createState(seed);
+  buildShimmer();
+  S.started = true;
+  S.paused = false;
+  S.victoryShown = false;
+  selectTool('route');
+  recenter();
+  resize();
+  updateHud();
+  setSpeed(1);
+  hideTip();
+  toast('Nouvelle ville', 'Un hameau vient de naître au bord de l’eau.');
+  saveGame();
+}
+
+/* ---------------------------------------------------------------------
+   Persistance
+   --------------------------------------------------------------------- */
+function saveGame() {
+  if (!S || !S.started) return;
+  try {
+    const road = [], bridge = [], via = [], ramp = [], buildings = [];
+    for (let i = 0; i < N; i++) {
+      if (S.road[i]) road.push(i);
+      if (S.bridge[i]) bridge.push(i);
+      if (S.via[i]) via.push(i);
+      if (S.ramp[i]) ramp.push(i);
+    }
+    for (const b of S.buildings.values()) buildings.push([b.i, b.kind, b.seed]);
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      v: 1, seed: S.seed, money: Math.round(S.money * 100) / 100, time: S.time,
+      dayTime: S.dayTime, road, bridge, via, ramp, buildings,
+      won: !!S.won, tripsDone: S.tripsDone || 0
+    }));
+    const hint = $('#saveHint');
+    if (hint) hint.textContent = 'Sauvegardé à l’instant';
+  } catch (e) {}
+}
+
+function loadGame(data) {
+  try {
+    if (!data || data.v !== 1) return false;
+    createState(data.seed || 20261201);
+    S.road.fill(0); S.via.fill(0); S.ramp.fill(0); S.bridge.fill(0);
+    S.buildings.clear();
+    S.homes.length = 0; S.workplaces.length = 0;
+    S.population = 0; S.jobsTotal = 0;
+    const apply = (arr, target) => {
+      if (!Array.isArray(arr)) return;
+      for (const v of arr) {
+        const i = typeof v === 'number' ? v : parseInt(v, 10);
+        if (i >= 0 && i < N) target[i] = 1;
+      }
+    };
+    apply(data.road, S.road);
+    apply(data.bridge, S.bridge);
+    apply(data.via, S.via);
+    apply(data.ramp, S.ramp);
+    for (let i = 0; i < N; i++) if (!S.via[i]) S.ramp[i] = 0;
+    if (Array.isArray(data.buildings)) {
+      for (const row of data.buildings) {
+        if (!Array.isArray(row)) continue;
+        const i = row[0] | 0;
+        const kind = row[1];
+        if (!KIND_LABEL[kind]) continue;
+        if (row[2] !== undefined) placeBuilding(i, kind, -100, row[2] | 0);
+        else placeBuilding(i, kind, -100);
+      }
+    }
+    rebuildNet();
+    recomputeTotals();
+    renderTerrain();
+    S.money = typeof data.money === 'number' ? data.money : START_MONEY;
+    S.time = data.time || 0;
+    S.dayTime = data.dayTime || DAY_LEN * 0.23;
+    S.tripsDone = data.tripsDone || 0;
+    S.won = !!data.won;
+    S.phase = 0;
+    while (S.phase < PHASES.length - 1 && S.population >= PHASES[S.phase + 1].pop) S.phase++;
+    S.flow = 100; S.flowEMA = 100;
+    S.started = true; S.paused = false; S.speed = 1;
+    S.victoryShown = S.won;
+    buildShimmer();
+    return true;
+  } catch (e) {
+    console.warn('Sauvegarde illisible', e);
+    return false;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Victoire
+   --------------------------------------------------------------------- */
+function showVictory() {
+  if (!S || S.victoryShown) return;
+  S.victoryShown = true;
+  uiPause = true;
+  let el = document.getElementById('victory');
+  if (!el) {
+    el = document.createElement('section');
+    el.id = 'victory';
+    el.className = 'sheet';
+    el.innerHTML = '<div class="card" style="max-width:520px">' +
+      '<div class="eyebrow">Palier final</div>' +
+      '<h2 style="font-size:32px;margin:8px 0 6px">Métropole !</h2>' +
+      '<p class="sub2" id="vicLead"></p>' +
+      '<div class="costline"><span>Habitants</span><b id="vicPop"></b></div>' +
+      '<div class="costline"><span>Budget</span><b id="vicMoney"></b></div>' +
+      '<div class="costline"><span>Trajets effectués</span><b id="vicTrips"></b></div>' +
+      '<div class="costline"><span>Circulation</span><b id="vicFlow"></b></div>' +
+      '<div class="modalbtns"><button class="main" data-vic="continue">Continuer à jouer</button>' +
+      '<button data-vic="new">Nouvelle ville</button></div></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-vic]');
+      if (!b) return;
+      if (b.dataset.vic === 'new') {
+        el.classList.remove('on');
+        startNewCity();
+      } else {
+        el.classList.remove('on');
+        uiPause = false;
+        toast('La ville continue', 'La métropole peut encore grandir.');
+      }
+    });
+  }
+  document.getElementById('vicLead').textContent = 'Ta ville est devenue une métropole de ' + fmt(S.population) + ' habitants. Le réseau tient — pour l’instant.';
+  document.getElementById('vicPop').textContent = fmt(S.population) + ' habitants';
+  document.getElementById('vicMoney').textContent = fmt(S.money) + ' €';
+  document.getElementById('vicTrips').textContent = fmt(S.tripsDone || 0);
+  document.getElementById('vicFlow').textContent = Math.round(S.flow) + ' %';
+  el.classList.add('on');
+  sfx('level');
+  saveGame();
+}
+
+/* ---------------------------------------------------------------------
+   Test / debug
+   --------------------------------------------------------------------- */
+function runTest() {
+  const out = {};
+  try {
+    hideIntro();
+    document.querySelectorAll('.sheet.on').forEach(el => el.classList.remove('on'));
+    createState(0x5eed1234);
+    S.started = true;
+    S.money = 50000;
+    buildShimmer();
+    resize();
+    out.start = { pop: Math.round(S.population), buildings: S.buildings.size, roads: S.roadCells.length };
+    const builds = [];
+    builds.push(window.__trafic.build(24, 10, 28, 10, 'route'));
+    builds.push(window.__trafic.build(30, 24, 48, 24, 'bridge'));
+    builds.push(window.__trafic.build(48, 24, 48, 20, 'route'));
+    builds.push(window.__trafic.build(21, 24, 21, 17, 'via'));
+    out.builds = builds;
+    window.__trafic.step(120);
+    out.after = window.__trafic.stats();
+    out.trips = S.tripsDone || 0;
+    out.nan = !Number.isFinite(S.population) || !Number.isFinite(S.flow) || !Number.isFinite(S.money);
+    out.ok = !out.nan && out.after.pop > out.start.pop && out.after.cars > 0 && out.after.flow >= 0 && out.after.flow <= 100;
+  } catch (e) {
+    out.error = String((e && e.stack) || e);
+    out.ok = false;
+  }
+  const pre = document.createElement('pre');
+  pre.id = 'testOut';
+  pre.style.cssText = 'position:fixed;left:8px;top:8px;z-index:9999;background:#000e;color:#9f9;padding:10px;font:11px monospace;max-width:92vw;max-height:82vh;overflow:auto;white-space:pre-wrap;border-radius:10px';
+  pre.textContent = JSON.stringify(out, null, 2);
+  document.body.appendChild(pre);
+  document.title = 'TEST ' + (out.ok ? 'OK' : 'FAIL');
+}
+
+/* ---------------------------------------------------------------------
+   Boucle
+   --------------------------------------------------------------------- */
+let lastFrame = 0;
+function frame(ts) {
+  if (!lastFrame) lastFrame = ts;
+  let dt = (ts - lastFrame) / 1000;
+  lastFrame = ts;
+  if (!Number.isFinite(dt) || dt < 0) dt = 0;
+  if (dt > 0.1) dt = 0.1;
+  if (S) {
+    if (S.started && !uiPause && !S.paused) simulate(dt * S.speed);
+    render();
+    hudAcc += dt;
+    if (hudAcc > 0.18) { hudAcc = 0; updateHud(); }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------------------------------------------------------------------
+   Câblage
+   --------------------------------------------------------------------- */
+document.querySelectorAll('.tool').forEach(b => {
+  b.addEventListener('click', () => { initAudio(); selectTool(b.dataset.tool); $('#menu').classList.remove('on'); });
+});
+document.querySelectorAll('.tbtn').forEach(b => {
+  b.addEventListener('click', () => {
+    initAudio();
+    const n = Number(b.dataset.speed);
+    setSpeed(n);
+    if (n) sfx('road');
+  });
+});
+$('#playBtn').addEventListener('click', () => {
+  initAudio();
+  hideIntro();
+  S.started = true;
+  uiPause = false;
+  setSpeed(1);
+  resize();
+  updateHud();
+  toast('À toi de jouer', 'Glisse le doigt pour tracer ta première route.');
+  sfx('level');
+  saveGame();
+});
+$('#btnHelp').addEventListener('click', () => { initAudio(); $('#menu').classList.remove('on'); openHelp(); });
+$('#btnRecenter').addEventListener('click', () => { initAudio(); recenter(); $('#menu').classList.remove('on'); });
+$('#btnMenu').addEventListener('click', e => {
+  e.stopPropagation();
+  initAudio();
+  const m = $('#menu');
+  m.classList.toggle('on');
+  updateHud();
+});
+document.addEventListener('pointerdown', e => {
+  const m = $('#menu');
+  if (!m.classList.contains('on')) return;
+  if (m.contains(e.target) || $('#btnMenu').contains(e.target)) return;
+  m.classList.remove('on');
+});
+$('#menu').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  const act = b.dataset.act;
+  $('#menu').classList.remove('on');
+  if (act === 'help') openHelp();
+  else if (act === 'recenter') recenter();
+  else if (act === 'sound') {
+    muted = !muted;
+    try { localStorage.setItem(SOUND_KEY, muted ? '0' : '1'); } catch (err) {}
+    updateHud();
+    if (!muted) sfx('road');
+  } else if (act === 'new') openNewCity();
+});
+document.querySelectorAll('[data-close]').forEach(b => {
+  b.addEventListener('click', () => closeSheet(b.dataset.close));
+});
+$('#confirmNew').addEventListener('click', () => startNewCity());
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    $('#menu').classList.remove('on');
+    document.querySelectorAll('.sheet.on').forEach(el => el.classList.remove('on'));
+    if (S && S.started) uiPause = false;
+    hideTip();
+    return;
+  }
+  if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const tools = { '1': 'route', '2': 'bridge', '3': 'via', '4': 'bulldoze' };
+  if (tools[e.key]) selectTool(tools[e.key]);
+  else if (e.key === ' ') { e.preventDefault(); setSpeed(S.speed === 0 ? 1 : 0); }
+  else if (e.key === 'h' || e.key === 'H') openHelp();
+  else if (e.key === 'r' || e.key === 'R') recenter();
+});
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
+window.addEventListener('pagehide', saveGame);
+window.addEventListener('beforeunload', saveGame);
+
+window.__trafic = {
+  stats() {
+    return {
+      pop: Math.round(S.population), money: Math.round(S.money), flow: Math.round(S.flow),
+      cars: S.cars.length, buildings: S.buildings.size, roads: S.roadCells ? S.roadCells.length : 0,
+      phase: PHASES[S.phase].name, time: Math.round(S.time), started: S.started
+    };
+  },
+  start() {
+    initAudio();
+    hideIntro();
+    S.started = true;
+    uiPause = false;
+    setSpeed(1);
+    resize();
+    updateHud();
+  },
+  build(x1, y1, x2, y2, tool) {
+    const p = planStroke({ x: x1, y: y1 }, { x: x2, y: y2 }, tool || 'route');
+    const ok = applyStroke(p);
+    return { ok, cost: p.cost, reason: p.reason, cells: p.cells.length };
+  },
+  step(sec) {
+    if (!S.started) { hideIntro(); S.started = true; setSpeed(1); }
+    const n = Math.max(1, Math.round(sec * 30));
+    for (let k = 0; k < n; k++) simulate(1 / 30);
+    updateHud();
+    render();
+  },
+  path(x1, y1, x2, y2) {
+    const p = findPath(y1 * W + x1, y2 * W + x2);
+    return p ? { len: p.length, via: p.filter(n => n >= N).length, seq: p.map(n => n >= N ? 'v' : 'g').join('') } : null;
+  },
+  cellScreen(x, y) {
+    return { x: cam.ox + (x + 0.5) * cam.scale, y: cam.oy + (y + 0.5) * cam.scale };
+  },
+  newCity(seed) { startNewCity(seed); },
+  setSpeed(n) { setSpeed(n); },
+  setMoney(v) { if (S) { S.money = v; updateHud(); } },
+  setTime(v) { if (S) { S.dayTime = v; } },
+  state() { return S; }
+};
+
+/* ---------------------------------------------------------------------
+   Démarrage
+   --------------------------------------------------------------------- */
+function boot() {
+  let loaded = false;
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) loaded = loadGame(JSON.parse(raw));
+  } catch (e) { loaded = false; }
+  if (loaded) {
+    hideIntro();
+    setSpeed(1);
+  } else {
+    createState();
+    buildShimmer();
+    S.started = false;
+    setSpeed(1);
+    $('#intro').classList.add('on');
+  }
+  if (params.has('new')) startNewCity();
+  resize();
+  clampCam();
+  updateCamera();
+  updateHud();
+  requestAnimationFrame(frame);
+  if (params.has('test')) setTimeout(runTest, 120);
+}
+
+boot();
+})();
+</script>
+</body>
+</html>
