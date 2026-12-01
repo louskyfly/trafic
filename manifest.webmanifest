@@ -1,7 +1,7 @@
 {
   "name": "Trafic — la ville en mouvement",
   "short_name": "Trafic",
-  "description": "Gère la circulation d'une ville qui grandit : routes, ponts et viaducs.",
+  "description": "Gère la circulation et le ravitaillement d'une ville qui grandit : routes, ponts, fermes, entrepôts et services.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

@@ -56,7 +56,7 @@ b,strong{font-weight:800}
   box-shadow:0 8px 24px #0007;pointer-events:auto}
 .chip .ci{width:19px;height:19px;display:flex;align-items:center;justify-content:center;color:#cfdbc9;opacity:.85}
 .chip .ci svg{width:19px;height:19px}
-.chip b{display:block;font-size:16px;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.chip b{display:block;font-size:16px;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:.01em;white-space:nowrap}
 .chip small{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-top:3px;white-space:nowrap}
 .chip.flow{gap:10px;min-width:104px;transition:border-color .3s;position:relative;overflow:hidden;padding-bottom:10px}
 .chip.flow .gauge{display:flex;align-items:baseline;gap:1px}
@@ -148,10 +148,11 @@ b,strong{font-weight:800}
 #menu .mhint{font-size:10.5px;color:var(--dim);padding:4px 12px 6px;line-height:1.4}
 
 /* ---------------- Feuilles / intro ---------------- */
-.sheet{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:20px;
+.sheet{position:fixed;inset:0;z-index:60;display:none;align-items:flex-start;justify-content:center;padding:20px;
   background:radial-gradient(90% 90% at 50% 0%,#28302bcc 0%,#0a0e0fdd 65%,#070a0bee 100%);
   backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
 .sheet.on{display:flex}
+.card{margin:auto 0}
 .card{width:min(720px,94vw);border-radius:26px;border:1px solid #ffffff1c;
   background:linear-gradient(165deg,rgba(46,56,52,.98),rgba(18,24,24,.99) 62%,rgba(14,19,20,1));
   box-shadow:0 40px 100px #000c,inset 0 1px 0 #ffffff12;padding:30px 32px 26px;position:relative}
@@ -159,7 +160,7 @@ b,strong{font-weight:800}
 .card h1{margin:6px 0 6px;font-size:clamp(42px,6.4vw,66px);line-height:.92;letter-spacing:.13em;font-weight:900;
   background:linear-gradient(180deg,#fff9e9 30%,#d8d0b8);-webkit-background-clip:text;background-clip:text;color:transparent}
 .card .lead{margin:0 0 20px;font-size:14.5px;line-height:1.55;color:#d6d8ce;max-width:520px}
-.how{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0 0 18px}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:0 0 18px}
 .step{background:#ffffff08;border:1px solid var(--line2);border-radius:14px;padding:12px 13px 13px;position:relative;min-height:96px}
 .step .n{position:absolute;right:10px;top:8px;font-size:11px;font-weight:800;color:#ffffff22;letter-spacing:.1em}
 .step svg{width:25px;height:25px;color:var(--acc);margin-bottom:9px}
@@ -191,6 +192,108 @@ b,strong{font-weight:800}
 .modalbtns button{flex:1;height:46px;border-radius:12px;font-weight:800;font-size:13px;background:#ffffff0f;border:1px solid var(--line);color:var(--ink)}
 .modalbtns button.main{background:var(--acc);border-color:transparent;color:var(--acc-ink)}
 .modalbtns button.danger{background:#ff7d6b;border-color:transparent;color:#2d0d09}
+
+/* ---------------- Provisions, missions, placement ---------------- */
+.brandText .phase i{font-style:normal}
+.brandText .phase em{font-style:normal;color:#8f9a90;margin-left:7px;letter-spacing:.02em;font-size:9.5px}
+.chip.food{position:relative;overflow:hidden;padding-bottom:10px;cursor:pointer;transition:border-color .3s,transform .1s}
+.chip.food:active{transform:scale(.97)}
+.chip.food.good{border-color:#83d99b55}
+.chip.food.good b{color:var(--good)}
+.chip.food.warn{border-color:#ffc85755}
+.chip.food.warn b{color:var(--warn)}
+.chip.food.bad{border-color:#ff7d6b66;animation:pulseBad 1.4s ease-in-out infinite}
+.chip.food.bad b{color:var(--bad)}
+.chip.food .fbar i{background:var(--good)}
+.chip.food.warn .fbar i{background:var(--warn)}
+.chip.food.bad .fbar i{background:var(--bad)}
+
+#mission{position:fixed;z-index:23;left:calc(14px + var(--sal));bottom:calc(98px + var(--sab));
+  width:min(292px,33vw);background:linear-gradient(180deg,rgba(33,41,40,.95),rgba(14,20,20,.97));
+  border:1px solid var(--line);border-radius:16px;padding:12px 14px 11px;
+  box-shadow:0 16px 42px #000a,inset 0 1px 0 #ffffff0d;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  pointer-events:auto;transition:border-color .3s}
+#mission.flash{border-color:#ffc85788;box-shadow:0 0 0 3px #ffc8571c,0 16px 42px #000a}
+.mHead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mKicker{font-size:8.5px;letter-spacing:.22em;color:var(--acc);font-weight:800}
+.mReward{font-size:9.5px;color:var(--good);font-weight:800;letter-spacing:.03em}
+#mission b{display:block;font-size:12.5px;margin:6px 0 3px;letter-spacing:.01em}
+#mission p{margin:0;font-size:10px;line-height:1.42;color:var(--muted);min-height:2.8em}
+.mBar{height:4px;border-radius:99px;background:#ffffff14;overflow:hidden;margin:8px 0 6px}
+.mBar i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#ffb84d,#ffd98a);transition:width .4s ease}
+.mFoot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:9.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+.mFoot button{background:#ffc8571c;border:1px solid #ffc85744;color:#ffd982;border-radius:99px;padding:4px 9px;font-size:9.5px;font-weight:800}
+.mFoot button:hover{background:#ffc85730}
+
+#placeBar{position:fixed;z-index:26;left:50%;bottom:calc(94px + var(--sab));transform:translateX(-50%);
+  display:none;align-items:center;gap:10px;padding:7px 9px 7px 14px;border-radius:99px;
+  background:rgba(20,27,26,.96);border:1px solid #ffc85755;box-shadow:0 12px 30px #000a;
+  font-size:11.5px;font-weight:750;color:var(--ink);white-space:nowrap;backdrop-filter:blur(10px)}
+#placeBar.on{display:flex}
+#placeBar .pdot{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc);flex:0 0 auto}
+#placeBar button{background:var(--acc);color:var(--acc-ink);border-radius:99px;padding:6px 12px;font-size:10.5px;font-weight:850;margin-left:2px}
+
+#supplyLegend{position:fixed;z-index:46;left:calc(14px + var(--sal));top:calc(80px + var(--sat));
+  display:none;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:99px;
+  background:rgba(13,19,20,.94);border:1px solid #ffc85744;box-shadow:0 10px 26px #0009;
+  font-size:10px;color:#d9ddcf;white-space:nowrap;backdrop-filter:blur(10px)}
+#supplyLegend.on{display:flex}
+#supplyLegend .slDot{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc);flex:0 0 auto}
+#supplyLegend button{width:20px;height:20px;border-radius:50%;background:#ffffff10;color:var(--muted);font-size:10px;display:flex;align-items:center;justify-content:center;margin-left:2px}
+
+/* ---------------- Fiches Bâtir / Données ---------------- */
+.buildCard{max-width:700px}
+.buildGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.bcard{position:relative;display:grid;grid-template-columns:42px 1fr;grid-template-areas:'ico title' 'ico cost' 'desc desc';
+  gap:1px 10px;text-align:left;background:#ffffff07;border:1px solid var(--line2);border-radius:14px;
+  padding:11px 12px;color:var(--ink);transition:background .15s,border-color .15s,transform .1s;cursor:pointer}
+.bcard:hover{background:#ffffff0d;border-color:#ffffff2b}
+.bcard:active{transform:scale(.99)}
+.bcard .bico{grid-area:ico;width:42px;height:42px;border-radius:11px;background:#ffffff0b;display:flex;align-items:center;justify-content:center;font-size:21px;border:1px solid #ffffff0b}
+.bcard b{grid-area:title;font-size:13px;letter-spacing:.01em}
+.bcard .bcost{grid-area:cost;font-size:10.5px;color:var(--acc);font-variant-numeric:tabular-nums}
+.bcard p{grid-area:desc;margin:5px 0 0;font-size:10px;line-height:1.4;color:var(--muted)}
+.bcard.locked{opacity:.48;cursor:not-allowed}
+.bcard.locked:hover{background:#ffffff07;border-color:var(--line2)}
+.bcard .lockTag{position:absolute;right:9px;top:9px;font-size:8px;color:#ffc857;background:#ffc85715;border-radius:99px;padding:2px 6px;letter-spacing:.03em}
+.bcard.preferred{outline:2px solid #ffc85788;outline-offset:1px;background:#ffc8570e}
+.buildNote{margin-top:13px;padding:10px 12px;border-radius:11px;background:#ffc8570b;border:1px solid #ffc85726;font-size:10.5px;line-height:1.45;color:#cfd4c7}
+
+.cityCard{max-width:640px}
+.ctabs{display:flex;gap:4px;background:#0b0f10aa;border:1px solid var(--line2);border-radius:12px;padding:4px;margin:8px 0 14px}
+.ctabs button{flex:1;padding:9px 6px;border-radius:9px;font-size:11px;font-weight:750;color:var(--muted);transition:background .15s,color .15s}
+.ctabs button:hover{color:var(--ink)}
+.ctabs button.sel{background:#ffffff12;color:var(--ink);box-shadow:inset 0 0 0 1px #ffffff0d}
+.cityContent{min-height:260px}
+.cstats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cstat{background:#ffffff07;border:1px solid var(--line2);border-radius:12px;padding:9px 12px}
+.cstat small{display:block;font-size:8.5px;text-transform:uppercase;letter-spacing:.11em;color:var(--muted)}
+.cstat b{display:block;font-size:18px;margin-top:3px;font-variant-numeric:tabular-nums}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid var(--line2);font-size:11.5px;color:#c7ccc3}
+.crow:last-child{border-bottom:0}
+.crow b{color:var(--ink);font-variant-numeric:tabular-nums}
+.crow .good{color:var(--good)} .crow .warn{color:var(--warn)} .crow .bad{color:var(--bad)}
+.cbar{height:7px;background:#ffffff10;border-radius:99px;overflow:hidden;margin:5px 0 3px}
+.cbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffb84d,#ffd98a);transition:width .4s}
+.cbar.good i{background:linear-gradient(90deg,#5fc47a,#8be0a5)}
+.cbar.warn i{background:linear-gradient(90deg,#e0a73b,#ffc857)}
+.cbar.bad i{background:linear-gradient(90deg,#d95b4c,#ff7d6b)}
+.csection{margin-top:14px}
+.csection h4{margin:0 0 5px;font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--acc)}
+.csection p{margin:0 0 6px;font-size:10.5px;line-height:1.45;color:var(--muted)}
+.shoprow{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--muted);margin:5px 0}
+.shoprow .sbar{flex:1;height:5px;border-radius:99px;background:#ffffff12;overflow:hidden}
+.shoprow .sbar i{display:block;height:100%;border-radius:99px;background:var(--good)}
+.shoprow .sbar i.warn{background:var(--warn)}
+.shoprow .sbar i.bad{background:var(--bad)}
+.cbtn{display:inline-flex;align-items:center;gap:6px;background:#ffc857;color:var(--acc-ink);border-radius:9px;padding:7px 11px;font-size:10.5px;font-weight:850;margin-top:4px;margin-right:5px}
+.taxRow{display:flex;align-items:center;gap:10px;margin:7px 0 2px}
+.taxRow input{flex:1;accent-color:#ffc857;height:20px}
+.taxRow b{width:44px;text-align:right;font-size:12px;color:#ffd982;font-variant-numeric:tabular-nums}
+.cbtn:hover{filter:brightness(1.05)}
+.missionLine{background:#ffc8570d;border:1px solid #ffc85726;border-radius:10px;padding:8px 10px;font-size:10px;line-height:1.4;color:#cfd4c7;margin-bottom:12px}
+.missionLine b{color:var(--acc)}
+
 @media (max-width:820px){
   .how{grid-template-columns:1fr}
   .step{min-height:0;display:flex;align-items:center;gap:10px}
@@ -202,7 +305,8 @@ b,strong{font-weight:800}
   .brandText{min-width:98px}
   .brandObj #objLabel{font-size:9px}
   .chip small{display:none}
-  .chip{min-height:42px;padding:5px 11px;gap:7px}
+  .chip .ci{display:none}
+  .chip{min-height:42px;padding:5px 9px;gap:6px}
   .chip b{font-size:14px}
   .chip.flow{min-width:82px}
   .chip.flow b{font-size:16px}
@@ -213,35 +317,52 @@ b,strong{font-weight:800}
   .tbtn{min-width:33px;height:44px}
   .card{padding:24px 20px 20px}
   #toasts{top:calc(84px + var(--sat))}
+  #mission{display:none}
+  #placeBar{bottom:calc(88px + var(--sab));font-size:10.5px;max-width:calc(100vw - 20px);overflow:hidden}
+  #supplyLegend{top:calc(72px + var(--sat));font-size:9px;max-width:calc(100vw - 20px);overflow:hidden}
+  .chip.food{min-width:78px}
+  #supplyLegend{top:calc(78px + var(--sat))}
+}
+@media (max-width:700px){
+  .buildGrid{grid-template-columns:1fr}
+  .cstats{grid-template-columns:1fr 1fr}
 }
 @media (max-width:560px){
-  .top{gap:7px}
-  .brand{padding:5px 9px 5px 6px}
-  .brand .mark{width:30px;height:30px;border-radius:8px}
-  .brand .mark svg{width:19px;height:19px}
-  .brandText{display:none}
-  .stats{gap:4px}
+  .top{gap:6px;justify-content:space-between}
+  .brand{display:none}
+  .stats{gap:4px;margin-left:0;flex:1;flex-wrap:nowrap;justify-content:flex-start}
   .chip{padding:5px 8px;min-height:38px;border-radius:12px}
   .chip .ci{display:none}
-  .chip.flow{min-width:58px;padding-left:7px;padding-right:7px}
+  .chip.flow{min-width:52px;padding-left:7px;padding-right:7px}
   .chip.flow .gauge i{display:none}
   .chip.flow b{font-size:15px}
+  .chip.food{min-width:50px;padding-left:7px;padding-right:7px}
+  .chip.food b{font-size:13px}
   .actions{gap:4px}
   .iconbtn{width:38px;height:38px;border-radius:12px}
-  #bar{gap:5px;padding:5px;border-radius:17px;bottom:calc(8px + var(--sab))}
-  .tools{gap:2px}
-  .tool{min-width:50px;height:52px;padding:4px 5px;border-radius:12px}
-  .tool .ti{width:19px;height:19px}
-  .tool svg{width:19px;height:19px}
-  .divider{height:28px}
+  #bar{gap:4px;padding:4px;border-radius:17px;bottom:calc(8px + var(--sab))}
+  .tools{gap:1px}
+  .tool{min-width:44px;height:52px;padding:3px 4px;border-radius:11px}
+  .tool .ti{width:18px;height:18px}
+  .tool svg{width:18px;height:18px}
+  .tool .tl{font-size:9px}
+  .tool .tc{font-size:7.5px}
+  .divider{height:26px}
   .time{gap:1px}
-  .tbtn{min-width:29px;height:40px;font-size:11px}
-  #toasts{top:calc(76px + var(--sat))}
+  .tbtn{min-width:27px;height:40px;font-size:10.5px}
+  #toasts{top:calc(102px + var(--sat))}
+  #placeBar{bottom:calc(78px + var(--sab));font-size:9.5px;gap:6px;padding:6px 7px 6px 11px}
+  #placeBar button{font-size:9.5px;padding:5px 9px}
+  #supplyLegend{top:calc(102px + var(--sat));font-size:8.5px;gap:5px;padding:5px 6px 5px 9px;max-width:calc(100vw - 18px)}
+  .mission{display:none}
   .mobileGoal{display:flex;align-items:center;gap:8px;width:fit-content;pointer-events:none;
     background:#151c1dcc;border:1px solid var(--line2);border-radius:9px;padding:5px 9px;backdrop-filter:blur(6px)}
   .mobileGoal span{font-size:9.5px;color:#c1c8b9;letter-spacing:.02em;white-space:nowrap}
   .mobileGoal .mbar{width:64px;height:3px;border-radius:3px;background:#ffffff16;overflow:hidden}
   .mobileGoal .mbar i{display:block;height:100%;width:0%;border-radius:3px;background:linear-gradient(90deg,#ffb84d,#ffd98a);transition:width .5s ease}
+  .ctabs button{font-size:9.5px;padding:8px 4px}
+  .cstats{grid-template-columns:1fr}
+  .cstat b{font-size:16px}
 }
 </style>
 </head>
@@ -260,7 +381,7 @@ b,strong{font-weight:800}
       </div>
       <div class="brandText">
         <b>TRAFIC</b>
-        <span class="phase" id="phaseName">Hameau</span>
+        <span class="phase"><i id="phaseName">Hameau</i><em id="cityClock">11:30</em></span>
         <div class="brandObj"><span id="objLabel">Village · 0/300</span><span class="bb"><i id="objBar"></i></span></div>
       </div>
     </div>
@@ -276,6 +397,11 @@ b,strong{font-weight:800}
       <div class="chip flow good" id="flowChip" title="Fluidité de la circulation">
         <div class="gauge"><b id="statFlow">100</b><i>%</i></div><small>circulation</small>
         <span class="fbar"><i id="flowBar"></i></span>
+      </div>
+      <div class="chip food good" id="foodChip" title="Part des habitants correctement approvisionnés" role="button" tabindex="0">
+        <span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5C4 9 6.4 7 12 7s8 2 8 5.5V15c0 2.2-2.2 3-4.5 3h-7C6.2 18 4 17.2 4 15z"/><path d="M7 7.4c.8-1.4 2.3-2.4 5-2.4 1.9 0 3.3.5 4.2 1.3" opacity=".65"/><path d="M8 10.5h8M8 13.5h5" opacity=".45"/></svg></span>
+        <div><b id="statFood">100 %</b><small>provisions</small></div>
+        <span class="fbar"><i id="foodBar"></i></span>
       </div>
     </div>
     <div class="actions">
@@ -297,6 +423,8 @@ b,strong{font-weight:800}
 <div id="paused"><b>En pause</b><span>Reprends avec 1× en bas de l'écran</span></div>
 
 <div id="menu" role="menu">
+  <button data-act="city">Données de la ville</button>
+  <button data-act="overlay">Vue approvisionnement</button>
   <button data-act="help">Aide &amp; règles</button>
   <button data-act="recenter">Recentrer la carte</button>
   <button data-act="sound">Son : activé</button>
@@ -319,7 +447,11 @@ b,strong{font-weight:800}
       <span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 10h18" stroke-width="2.6"/><path d="M6 10v9M18 10v9"/><path d="M2 6h20" opacity=".38"/></svg></span>
       <span class="tl">Viaduc</span><span class="tc">55 € / case</span>
     </button>
-    <button class="tool" data-tool="bulldoze" aria-label="Démolir une route">
+    <button class="tool" data-tool="place" aria-label="Construire un bâtiment">
+      <span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V9l6-4 6 4v12"/><path d="M10 21v-5h4v5"/><path d="M9 12h6" opacity=".5"/></svg></span>
+      <span class="tl">Bâtir</span><span class="tc">dès 300 €</span>
+    </button>
+    <button class="tool" data-tool="bulldoze" aria-label="Démolir une route ou un bâtiment">
       <span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M7 7l.9 13h8.2L17 7"/><path d="M10 11v5M14 11v5" opacity=".5"/></svg></span>
       <span class="tl">Démolir</span><span class="tc">+2 € / case</span>
     </button>
@@ -334,32 +466,56 @@ b,strong{font-weight:800}
   </div>
 </div>
 
+<div id="mission" class="mission">
+  <div class="mHead"><span class="mKicker">MISSION</span><span class="mReward" id="mReward">+350 €</span></div>
+  <b id="mTitle">Nourrir le hameau</b>
+  <p id="mDesc">Construis une ferme pour produire des provisions.</p>
+  <div class="mBar"><i id="mProgress"></i></div>
+  <div class="mFoot"><span id="mProg">0 / 1</span><button id="mBuild">Bâtir →</button></div>
+</div>
+
+<div id="placeBar">
+  <span class="pdot"></span><span id="placeText">Ferme · 700 €</span>
+  <button id="placeDone">Terminer</button>
+</div>
+
+<div id="supplyLegend">
+  <span class="slDot"></span>
+  <span>Approvisionnement · barres = stock · pointillés = livraisons</span>
+  <button id="supplyClose" aria-label="Fermer la vue approvisionnement">✕</button>
+</div>
+
 <!-- Intro -->
 <section id="intro" class="sheet on" aria-label="Introduction">
   <div class="card">
     <div class="eyebrow">Gestion de circulation</div>
     <h1>TRAFIC</h1>
-    <p class="lead">Ta ville grandit toute seule, quartier après quartier. À toi de lui dessiner un réseau qui respire : routes, ponts et viaducs.</p>
+    <p class="lead">Ta ville grandit toute seule, quartier après quartier. À toi de lui dessiner un réseau qui respire et de la nourrir : routes, ponts, viaducs, fermes et entrepôts.</p>
     <div class="how">
       <div class="step">
         <span class="n">01</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 21V3M19 21V3"/><path d="M12 4v3M12 11v3M12 18v3" stroke-dasharray="1.5 3.2"/></svg>
-        <div><b>Trace des routes</b><small>Glisse le doigt : la ville se construit le long de tes rues.</small></div>
+        <div><b>Trace des routes</b><small>La ville se construit le long de tes rues.</small></div>
       </div>
       <div class="step">
         <span class="n">02</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V10l7-4 7 4v11"/><path d="M9 21v-6h6v6"/><path d="M3 7l3-2M21 7l-3-2" opacity=".5"/></svg>
+        <div><b>Nourris la ville</b><small>Ferme → entrepôt → marchés : les camions livrent les provisions.</small></div>
+      </div>
+      <div class="step">
+        <span class="n">03</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 15h18"/><path d="M5 15c0-6.5 14-6.5 14 0"/><path d="M2 20c1.8 0 1.8-2 3.6-2s1.8 2 3.6 2 1.8-2 3.6-2 1.8 2 3.6 2 1.8-2 3.6-2"/></svg>
         <div><b>Franchis la rivière</b><small>Un pont relie les deux rives et ouvre de nouveaux quartiers.</small></div>
       </div>
       <div class="step">
-        <span class="n">03</span>
+        <span class="n">04</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 10h18" stroke-width="2.5"/><path d="M6 10v9M18 10v9"/><path d="M2 6h20" opacity=".38"/></svg>
-        <div><b>Passe au-dessus</b><small>Le viaduc saute les carrefours saturés sans créer d'intersection.</small></div>
+        <div><b>Passe au-dessus</b><small>Le viaduc saute les carrefours saturés.</small></div>
       </div>
     </div>
     <div class="goalbox">
       <span class="gdot"></span>
-      <div><b>Objectif : faire grandir la ville jusqu'à la métropole.</b><span>Les habitants arrivent tant que la circulation reste fluide. Si ça bloque, ils finissent par partir.</span></div>
+      <div><b>Objectif : une métropole de 2 600 habitants, nourrie et bien desservie.</b><span>Approvisionne les commerces, ouvre des cliniques et des écoles, et garde la circulation fluide. Sinon, les habitants finissent par partir.</span></div>
     </div>
     <button class="playbtn" id="playBtn">Commencer à gérer <span>→</span></button>
     <p class="tiny">Sauvegarde automatique · Jouable au doigt · Aucun serveur</p>
@@ -370,31 +526,71 @@ b,strong{font-weight:800}
 <section id="help" class="sheet" aria-label="Aide">
   <div class="card">
     <button class="closeX" data-close="help" aria-label="Fermer">✕</button>
-    <h2>Faire circuler la ville</h2>
-    <p class="sub2">La ville pousse le long des routes que tu dessines. Chaque nouvel habitant ajoute des trajets : plus la ville grossit, plus ton réseau doit être malin.</p>
+    <h2>Faire vivre la ville</h2>
+    <p class="sub2">La ville pousse le long des routes que tu dessines, mais elle doit aussi être nourrie, soignée et éduquée. Chaque habitant ajoute des trajets et de la demande : plus la ville grandit, plus ton réseau et tes services doivent suivre.</p>
     <div class="rules">
       <div>
         <h3>Les outils</h3>
         <ul>
-          <li><b>Route</b> — 8 € la case. Se pose sur l'herbe et se raccorde automatiquement aux rues voisines. Impossible de traverser l'eau.</li>
+          <li><b>Route</b> — 8 € la case. Se raccorde automatiquement aux rues voisines. Impossible de traverser l'eau.</li>
           <li><b>Pont</b> — 8 € la case, plus 40 € par case au-dessus de l'eau.</li>
           <li><b>Viaduc</b> — 55 € la case. Passe au-dessus des rues et de l'eau ; chaque extrémité doit rejoindre une route.</li>
-          <li><b>Démolir</b> — retire routes et bâtiments. Rend 2 € par case de route, et libère les habitants d'un bâtiment.</li>
+          <li><b>Bâtir</b> — fermes, entrepôts, marchés, cliniques, écoles… Chaque bâtiment doit toucher une route (à deux cases max).</li>
+          <li><b>Démolir</b> — retire routes et bâtiments. Rend 2 € par case de route et 25 % de la valeur d'un bâtiment construit.</li>
         </ul>
       </div>
       <div>
-        <h3>Les règles du jeu</h3>
-        <p>La jauge de <b>circulation</b> mesure la fluidité réelle des voitures. Au-dessus de 60 %, la ville attire de nouveaux habitants. En dessous de 30 %, la croissance s'arrête et certains finissent par déménager.</p>
-        <p>Les feux alternent aux carrefours : c'est là que naissent les bouchons. Un pont, une rue parallèle ou un viaduc peuvent désengorger un axe.</p>
-        <p>Atteins <b>2 600 habitants</b> pour faire de ta ville une métropole. Les paliers rapportent une prime.</p>
+        <h3>Approvisionnement</h3>
+        <p><b>Ferme → Entrepôt → Marché → habitants.</b> Les fermes produisent des provisions, les entrepôts les stockent et les camions livrent les marchés. Un marché sans stock laisse ses habitants sans nourriture.</p>
+        <p>Les camions circulent sur ton réseau : s'il est saturé, les livraisons sont retardées. Quand la jauge de <b>provisions</b> baisse, construis une ferme, un entrepôt ou un nouveau marché, et vérifie les liaisons routières.</p>
+      </div>
+    </div>
+    <div class="rules" style="margin-top:14px">
+      <div>
+        <h3>Services & bonheur</h3>
+        <p>Les <b>cliniques</b> et les <b>écoles</b> couvrent les foyers dans un rayon autour d'elles, à condition d'être dans le même quartier routier. Les <b>parcs</b> améliorent le cadre de vie. Le bonheur dépend aussi des emplois, de la circulation et des provisions.</p>
+      </div>
+      <div>
+        <h3>Budget & missions</h3>
+        <p>Les taxes et les commerces rapportent de l'argent chaque seconde ; les routes et les bâtiments construits coûtent un entretien. Les missions te guident et versent des primes.</p>
+        <p>La jauge de <b>circulation</b> mesure la fluidité réelle. En dessous de 30 %, la croissance s'arrête. Atteins <b>2 600 habitants</b> pour devenir une métropole.</p>
       </div>
     </div>
     <div style="margin-top:14px">
+      <div class="costline"><span>Tableau de bord</span><b>Provisions, services, budget</b></div>
+      <div class="costline"><span>Vue approvisionnement</span><b>Menu ⋯ ou bouton dans le tableau de bord</b></div>
       <div class="costline"><span>Pause / vitesse</span><b>Pause, 1×, 2× en bas</b></div>
       <div class="costline"><span>Zoom et déplacement</span><b>2 doigts ou molette · bouton ◎ pour recentrer</b></div>
       <div class="costline"><span>Sauvegarde</span><b>Automatique, dans ce navigateur</b></div>
     </div>
     <div class="modalbtns"><button class="main" data-close="help">Compris</button></div>
+  </div>
+</section>
+
+<!-- Construire -->
+<section id="buildSheet" class="sheet" aria-label="Construire un bâtiment">
+  <div class="card buildCard">
+    <button class="closeX" data-close="buildSheet" aria-label="Fermer">✕</button>
+    <div class="eyebrow">Aménagement</div>
+    <h2>Construire</h2>
+    <p class="sub2">Place un bâtiment sur l'herbe, à deux cases maximum d'une route. Il doit être relié au même réseau que ses clients ou ses fournisseurs.</p>
+    <div id="buildGrid" class="buildGrid"></div>
+    <div class="buildNote">Les fermes et entrepôts sont la clé de l'approvisionnement. Les cliniques et écoles améliorent le bonheur à partir d'une certaine population.</div>
+  </div>
+</section>
+
+<!-- Données de la ville -->
+<section id="citySheet" class="sheet" aria-label="Données de la ville">
+  <div class="card cityCard">
+    <button class="closeX" data-close="citySheet" aria-label="Fermer">✕</button>
+    <div class="eyebrow">Tableau de bord</div>
+    <h2>Données de la ville</h2>
+    <div class="ctabs" role="tablist">
+      <button data-tab="supply" class="sel">Approvisionnement</button>
+      <button data-tab="services">Services</button>
+      <button data-tab="budget">Budget</button>
+    </div>
+    <div id="cityContent" class="cityContent"></div>
   </div>
 </section>
 
@@ -432,7 +628,7 @@ const MAX_CARS = 250;
 const DAY_LEN = 165;               // secondes pour un cycle jour/nuit
 const SAVE_KEY = 'trafic.save.v1';
 const SOUND_KEY = 'trafic.sound';
-const START_MONEY = 1200;
+const START_MONEY = 2600;
 
 const DIRS = [[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]];
 const DIR_OPP = {1:4, 2:8, 4:1, 8:2};
@@ -444,6 +640,61 @@ const PHASES = [
   { name:'Petite ville',pop:1300, reward:800  },
   { name:'Grande ville',pop:2000, reward:1200 },
   { name:'Métropole',   pop:2600, reward:1800 }
+];
+
+/* Chaîne d'approvisionnement : ferme → entrepôt → commerce → habitants. */
+const FOOD_PER_POP = 0.008;        // provisions / seconde / habitant
+const SHOP_RANGE = 17;             // portée d'un commerce pour ses clients
+const WAREHOUSE_RANGE = 30;        // portée d'un entrepôt vers les commerces
+const FARM_RANGE = 22;             // portée directe ferme → commerce
+const DELIVERY_MAX = 24;           // camions de livraison simultanés
+const TRUCK_SHOP_CAP = 30;
+const TRUCK_WAREHOUSE_CAP = 50;
+
+const BUILD_CATALOG = {
+  farm: {
+    kind:'farm', label:'Ferme', short:'Ferme', cost:700, icon:'🌾', maint:0.5,
+    desc:'Produit des provisions en continu. À placer près d’une route.'
+  },
+  warehouse: {
+    kind:'warehouse', label:'Entrepôt', short:'Entrepôt', cost:1000, icon:'📦', maint:0.9,
+    desc:'Stocke les provisions et les distribue aux commerces de son secteur.'
+  },
+  shop: {
+    kind:'shop', label:'Marché', short:'Marché', cost:650, icon:'🛒', maint:0.35,
+    desc:'Vend les provisions aux habitants du quartier. Sans stock, ils râlent.'
+  },
+  clinic: {
+    kind:'clinic', label:'Clinique', short:'Clinique', cost:1400, icon:'🏥', maint:1.3, unlock:500,
+    desc:'Couvre les soins des foyers alentour et améliore le bonheur.'
+  },
+  school: {
+    kind:'school', label:'École', short:'École', cost:1800, icon:'🏫', maint:1.6, unlock:1100,
+    desc:'Éduque les enfants du secteur. Indispensable pour une grande ville.'
+  },
+  factory: {
+    kind:'factory', label:'Usine', short:'Usine', cost:1600, icon:'🏭', maint:1.0,
+    desc:'Crée des emplois et alimente les trajets domicile-travail.'
+  },
+  park: {
+    kind:'park', label:'Parc', short:'Parc', cost:300, icon:'🌳', maint:0.1,
+    desc:'Un peu de vert : bonheur et qualité de vie.'
+  }
+};
+
+const MISSIONS = [
+  { id:'farm', title:'Nourrir le hameau', reward:350, buildKind:'farm', target:1,
+    desc:'Construis une ferme pour produire des provisions.', progress:()=>countKind('farm') },
+  { id:'warehouse', title:'Stocker les récoltes', reward:450, buildKind:'warehouse', target:1,
+    desc:'Construis un entrepôt pour approvisionner les commerces.', progress:()=>countKind('warehouse') },
+  { id:'deliver', title:'Premières livraisons', reward:600, buildKind:'farm', target:150,
+    desc:'Fais livrer 150 provisions aux commerces de la ville.', progress:()=>S.deliveredToShops|0 },
+  { id:'clinic', title:'Prendre soin', reward:750, buildKind:'clinic', target:1,
+    desc:'Construis une clinique pour couvrir les soins des habitants.', progress:()=>countKind('clinic') },
+  { id:'school', title:'Instruire', reward:900, buildKind:'school', target:1,
+    desc:'Ouvre une école pour éduquer les enfants du quartier.', progress:()=>countKind('school') },
+  { id:'metro', title:'Métropole', reward:2200, buildKind:null, target:2600,
+    desc:'Fais grandir la ville jusqu’à 2 600 habitants, bien nourrie et bien reliée.', progress:()=>Math.round(S.population) }
 ];
 
 const PAL = {
@@ -460,6 +711,14 @@ const PAL = {
   office: ['#6f8397','#607b8d','#7c8ea4','#587082','#72879a'],
   shop: ['#c7a25a','#bc8e4f','#d2b06a','#b9854b'],
   factory: ['#8b9096','#787d84','#969aa1'],
+  farm: ['#c9b36b','#bda55f','#d3bd75'],
+  farmRoof: '#8a5a3d',
+  field: '#7f9f55',
+  warehouse: ['#7d8993','#6c7883','#89949e'],
+  warehouseDoor: '#3b464e',
+  clinic: '#e9e3d3',
+  school: '#cda45f',
+  cross: '#d96257',
   park: '#6ea269'
 };
 
@@ -497,12 +756,19 @@ function createState(seed) {
     gmask: new Uint8Array(N),
     vmask: new Uint8Array(N),
     deg: new Uint8Array(N),
+    comp: new Uint16Array(2 * N),
     occ: new Int16Array(2 * N),
     lane: new Int16Array(2 * N * 4),
     adj: new Array(2 * N),
     buildings: new Map(),
     homes: [],
     workplaces: [],
+    shops: [],
+    farms: [],
+    warehouses: [],
+    clinics: [],
+    schools: [],
+    parks: [],
     population: 0,
     jobsTotal: 0,
     money: START_MONEY,
@@ -512,6 +778,8 @@ function createState(seed) {
     cfg: { lights: true, laneCap: 4, box: true, drainBox: false },
     time: 0,
     dayTime: 0.23 * DAY_LEN,
+    clock: 11.5,
+    rush: 1,
     phase: 0,
     growthAcc: 1.0,
     spawnAcc: 0,
@@ -522,6 +790,34 @@ function createState(seed) {
     started: false,
     paused: false,
     speed: 1,
+    // approvisionnement
+    foodFactor: 1,
+    foodStock: 0,
+    warehouseStock: 0,
+    farmStock: 0,
+    shopServed: 0,
+    uncoveredPop: 0,
+    foodDemand: 0,
+    deliveredToShops: 0,
+    lostDeliveries: 0,
+    activeDeliveries: 0,
+    logisticsTimer: 0,
+    assignTimer: 0,
+    lastFoodToast: -99,
+    lastDeliveryToast: -99,
+    lastPathToast: -99,
+    // services / budget / missions
+    healthCoverage: 0,
+    eduCoverage: 0,
+    parkCoverage: 0,
+    happiness: 0.72,
+    taxRate: 12,
+    serviceTimer: 0,
+    happinessTimer: 0,
+    maintenance: 0,
+    missionIndex: 0,
+    lastMissionToast: -99,
+    overlaySupply: false,
     newBuildingFx: []
   };
   generateTerrain();
@@ -661,7 +957,31 @@ function rebuildNet() {
   }
   S.roadCells = [];
   for (let i = 0; i < N; i++) if (road[i]) S.roadCells.push(i);
+  computeRoadComponents();
   refreshAccess();
+}
+
+function computeRoadComponents() {
+  const comp = S.comp;
+  comp.fill(65535);
+  let cid = 0;
+  const stack = [];
+  for (let s = 0; s < 2 * N; s++) {
+    if (comp[s] !== 65535 || !S.adj[s]) continue;
+    comp[s] = cid;
+    stack.length = 0;
+    stack.push(s);
+    while (stack.length) {
+      const n = stack.pop();
+      const list = S.adj[n];
+      if (!list) continue;
+      for (let k = 0; k < list.length; k++) {
+        const nb = list[k];
+        if (comp[nb] === 65535) { comp[nb] = cid; stack.push(nb); }
+      }
+    }
+    cid++;
+  }
 }
 
 function refreshAccess() {
@@ -768,6 +1088,10 @@ const KIND_POP = {
   office: [0, 0],
   shop:   [0, 0],
   factory:[0, 0],
+  farm:   [0, 0],
+  warehouse:[0, 0],
+  clinic: [0, 0],
+  school: [0, 0],
   park:   [0, 0]
 };
 const KIND_JOBS = {
@@ -775,9 +1099,25 @@ const KIND_JOBS = {
   office: [10, 23],
   shop:   [3, 8],
   factory:[14, 24],
+  farm:   [3, 6],
+  warehouse:[4, 8],
+  clinic: [7, 12],
+  school: [9, 15],
   park:   [0, 0]
 };
-const KIND_LABEL = { home:'Maisons', office:'Bureaux', shop:'Commerces', factory:'Atelier', park:'Parc' };
+const KIND_LABEL = {
+  home:'Maisons', office:'Bureaux', shop:'Commerces', factory:'Usine',
+  farm:'Fermes', warehouse:'Entrepôts', clinic:'Cliniques', school:'Écoles', park:'Parcs'
+};
+const FOOD_KINDS = { shop:true };
+const WORK_KINDS = { office:true, shop:true, factory:true, farm:true, warehouse:true, clinic:true, school:true };
+
+function countKind(kind) {
+  if (!S) return 0;
+  let n = 0;
+  for (const b of S.buildings.values()) if (b.kind === kind) n++;
+  return n;
+}
 
 function findAccessCell(x, y) {
   for (const [dx, dy] of DIRS) {
@@ -797,7 +1137,7 @@ function findAccessCell(x, y) {
   return -1;
 }
 
-function placeBuilding(i, kind, bornOffset = 0, forcedSeed, accessHint) {
+function placeBuilding(i, kind, bornOffset = 0, forcedSeed, accessHint, opts) {
   if (i < 0 || i >= N) return null;
   if (S.buildings.has(i) || S.road[i] || S.via[i] || S.terrain[i]) return null;
   const x = i % W, y = (i / W) | 0;
@@ -805,11 +1145,14 @@ function placeBuilding(i, kind, bornOffset = 0, forcedSeed, accessHint) {
   const h = hash1(i, 9);
   const hs = hash1(i, 13);
   const seed = forcedSeed === undefined ? ((hash1(i, 17) * 16777216) | 0) : forcedSeed;
+  const def = BUILD_CATALOG[kind];
   const b = {
     i, x, y, kind, h, hs, seed,
     pop: 0, jobs: 0, access: -1,
     born: S.time + bornOffset,
-    color: ''
+    color: '',
+    stock: 0, cap: 0, produce: 0, incoming: 0, servedPop: 0,
+    player: !!(opts && opts.player), maint: 0, radius: 0
   };
   if (kind === 'home') {
     b.pop = Math.round(KIND_POP.home[0] + h * (KIND_POP.home[1] - KIND_POP.home[0]));
@@ -820,18 +1163,46 @@ function placeBuilding(i, kind, bornOffset = 0, forcedSeed, accessHint) {
   } else if (kind === 'shop') {
     b.jobs = Math.round(KIND_JOBS.shop[0] + h * (KIND_JOBS.shop[1] - KIND_JOBS.shop[0]));
     b.color = PAL.shop[(seed >>> 3) % PAL.shop.length];
+    b.stock = (opts && opts.player) ? 45 : 30;
+    b.cap = 60;
   } else if (kind === 'factory') {
     b.jobs = Math.round(KIND_JOBS.factory[0] + h * (KIND_JOBS.factory[1] - KIND_JOBS.factory[0]));
     b.color = PAL.factory[(seed >>> 3) % PAL.factory.length];
+  } else if (kind === 'farm') {
+    b.jobs = Math.round(KIND_JOBS.farm[0] + h * (KIND_JOBS.farm[1] - KIND_JOBS.farm[0]));
+    b.color = PAL.farm[(seed >>> 3) % PAL.farm.length];
+    b.stock = 10; b.cap = 120; b.produce = 2.4;
+  } else if (kind === 'warehouse') {
+    b.jobs = Math.round(KIND_JOBS.warehouse[0] + h * (KIND_JOBS.warehouse[1] - KIND_JOBS.warehouse[0]));
+    b.color = PAL.warehouse[(seed >>> 3) % PAL.warehouse.length];
+    b.stock = 90; b.cap = 320;
+  } else if (kind === 'clinic') {
+    b.jobs = Math.round(KIND_JOBS.clinic[0] + h * (KIND_JOBS.clinic[1] - KIND_JOBS.clinic[0]));
+    b.color = PAL.clinic; b.radius = 12;
+  } else if (kind === 'school') {
+    b.jobs = Math.round(KIND_JOBS.school[0] + h * (KIND_JOBS.school[1] - KIND_JOBS.school[0]));
+    b.color = PAL.school; b.radius = 13;
+  } else if (kind === 'park') {
+    b.color = PAL.park; b.radius = 6;
   } else {
-    b.kind = 'park';
-    b.color = PAL.park;
+    return null;
+  }
+  if (def && b.player) b.maint = def.maint || 0;
+  if (opts) {
+    if (typeof opts.stock === 'number') b.stock = clamp(opts.stock, 0, b.cap || 9999);
+    if (opts.player) b.maint = def ? (def.maint || 0) : 0;
   }
   S.buildings.set(i, b);
   S.population += b.pop;
   S.jobsTotal += b.jobs;
   if (kind === 'home') S.homes.push(b);
-  else if (kind !== 'park') S.workplaces.push(b);
+  if (WORK_KINDS[kind]) S.workplaces.push(b);
+  if (kind === 'shop') S.shops.push(b);
+  if (kind === 'farm') S.farms.push(b);
+  if (kind === 'warehouse') S.warehouses.push(b);
+  if (kind === 'clinic') S.clinics.push(b);
+  if (kind === 'school') S.schools.push(b);
+  if (kind === 'park') S.parks.push(b);
   b.access = (typeof accessHint === 'number' && accessHint >= 0 && S.road[accessHint])
     ? accessHint : findAccessCell(x, y);
   return b;
@@ -840,11 +1211,19 @@ function placeBuilding(i, kind, bornOffset = 0, forcedSeed, accessHint) {
 function recomputeTotals() {
   S.population = 0; S.jobsTotal = 0;
   S.homes.length = 0; S.workplaces.length = 0;
+  S.shops.length = 0; S.farms.length = 0; S.warehouses.length = 0;
+  S.clinics.length = 0; S.schools.length = 0; S.parks.length = 0;
   for (const b of S.buildings.values()) {
     S.population += b.pop;
     S.jobsTotal += b.jobs;
     if (b.kind === 'home') S.homes.push(b);
-    else if (b.kind !== 'park') S.workplaces.push(b);
+    if (WORK_KINDS[b.kind]) S.workplaces.push(b);
+    if (b.kind === 'shop') S.shops.push(b);
+    if (b.kind === 'farm') S.farms.push(b);
+    if (b.kind === 'warehouse') S.warehouses.push(b);
+    if (b.kind === 'clinic') S.clinics.push(b);
+    if (b.kind === 'school') S.schools.push(b);
+    if (b.kind === 'park') S.parks.push(b);
   }
   refreshAccess();
 }
@@ -856,9 +1235,278 @@ function removeBuilding(b) {
   S.jobsTotal -= b.jobs;
   if (S.population < 0) S.population = 0;
   if (S.jobsTotal < 0) S.jobsTotal = 0;
-  const hi = S.homes.indexOf(b), wi = S.workplaces.indexOf(b);
-  if (hi >= 0) S.homes.splice(hi, 1);
-  if (wi >= 0) S.workplaces.splice(wi, 1);
+  const lists = [S.homes, S.workplaces, S.shops, S.farms, S.warehouses, S.clinics, S.schools, S.parks];
+  for (const list of lists) {
+    const idx = list.indexOf(b);
+    if (idx >= 0) list.splice(idx, 1);
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Approvisionnement, services et missions
+   --------------------------------------------------------------------- */
+function compOfBuilding(b) {
+  if (!b || b.access < 0 || b.access >= N) return -1;
+  const c = S.comp[b.access];
+  return c === 65535 ? -1 : c;
+}
+function sameComp(a, b) {
+  const ca = compOfBuilding(a), cb = compOfBuilding(b);
+  return ca >= 0 && ca === cb;
+}
+function bDist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+
+function updateSupplyAssignments() {
+  for (const sh of S.shops) sh.servedPop = 0;
+  let uncovered = 0;
+  for (const home of S.homes) {
+    if (home.access < 0) { uncovered += home.pop; continue; }
+    const hc = S.comp[home.access];
+    let best = null, bestD = 1e9;
+    for (const sh of S.shops) {
+      if (sh.access < 0) continue;
+      if (S.comp[sh.access] !== hc) continue;
+      const d = Math.hypot(sh.x - home.x, sh.y - home.y);
+      if (d <= SHOP_RANGE && d < bestD) { bestD = d; best = sh; }
+    }
+    if (best) best.servedPop += home.pop;
+    else uncovered += home.pop;
+  }
+  S.uncoveredPop = uncovered;
+  let served = 0;
+  for (const sh of S.shops) served += sh.servedPop;
+  S.shopServed = served;
+}
+
+function updateProduction(dt) {
+  for (const f of S.farms) {
+    if (f.stock < f.cap) f.stock = Math.min(f.cap, f.stock + f.produce * dt);
+  }
+}
+
+function updateFood(dt) {
+  let stock = 0, demand = 0, unsatisfied = S.uncoveredPop;
+  for (const sh of S.shops) {
+    stock += sh.stock;
+    const need = sh.servedPop * FOOD_PER_POP * dt;
+    if (need <= 0) continue;
+    demand += sh.servedPop * FOOD_PER_POP;
+    if (sh.stock >= need) {
+      sh.stock -= need;
+    } else {
+      const ratio = need > 0 ? sh.stock / need : 0;
+      sh.stock = 0;
+      unsatisfied += sh.servedPop * (1 - ratio);
+    }
+  }
+  S.foodStock = stock;
+  S.foodDemand = demand;
+  const target = S.population > 0 ? clamp(1 - unsatisfied / S.population, 0, 1) : 1;
+  S.foodFactor += (target - S.foodFactor) * Math.min(1, dt * 2.4);
+  S.foodFactor = clamp(S.foodFactor, 0, 1);
+  if (S.population > 120 && S.foodFactor < 0.55 && S.time - S.lastFoodToast > 35) {
+    S.lastFoodToast = S.time;
+    toast('Pénurie de provisions', 'Les commerces sont vides. Construis une ferme et un entrepôt.', 'alert');
+    sfx('bad');
+  }
+}
+
+function dispatchDeliveries() {
+  if (!S.shopServed && !S.shops.length) return;
+  let dispatched = 0, attempts = 0;
+
+  // 1) entrepôts → commerces
+  const lowShops = S.shops
+    .filter(sh => sh.stock + sh.incoming < sh.cap * 0.52)
+    .sort((a, b) => (a.stock + a.incoming) / a.cap - (b.stock + b.incoming) / b.cap);
+  for (const shop of lowShops) {
+    if (S.activeDeliveries >= DELIVERY_MAX || dispatched >= 3 || attempts >= 10) break;
+    if (shop.stock + shop.incoming > shop.cap * 0.5) continue;
+    const need = Math.max(0, shop.cap - shop.stock - shop.incoming);
+    if (need < 8) continue;
+    let supplier = null, bestD = 1e9;
+    for (const wh of S.warehouses) {
+      if (wh.stock < 10 || !sameComp(wh, shop)) continue;
+      const d = bDist(wh, shop);
+      if (d > WAREHOUSE_RANGE || d >= bestD) continue;
+      bestD = d; supplier = wh;
+    }
+    if (!supplier) {
+      for (const f of S.farms) {
+        if (f.stock < 10 || !sameComp(f, shop)) continue;
+        const d = bDist(f, shop);
+        if (d > FARM_RANGE || d >= bestD) continue;
+        bestD = d; supplier = f;
+      }
+    }
+    if (!supplier) continue;
+    const cargo = Math.min(TRUCK_SHOP_CAP, need, supplier.stock);
+    if (cargo < 8) continue;
+    attempts++;
+    if (createDeliveryTruck(supplier, shop, cargo)) {
+      supplier.stock -= cargo;
+      shop.incoming += cargo;
+      dispatched++;
+    }
+  }
+
+  // 2) fermes → entrepôts
+  for (const wh of S.warehouses) {
+    if (S.activeDeliveries >= DELIVERY_MAX || dispatched >= 4 || attempts >= 12) break;
+    if (wh.stock + wh.incoming > wh.cap * 0.62) continue;
+    let supplier = null, bestD = 1e9;
+    for (const f of S.farms) {
+      if (f.stock < 10 || !sameComp(f, wh)) continue;
+      const d = bDist(f, wh);
+      if (d > WAREHOUSE_RANGE || d >= bestD) continue;
+      bestD = d; supplier = f;
+    }
+    if (!supplier) continue;
+    const need = Math.max(0, wh.cap - wh.stock - wh.incoming);
+    const cargo = Math.min(TRUCK_WAREHOUSE_CAP, need, supplier.stock);
+    if (cargo < 8) continue;
+    attempts++;
+    if (createDeliveryTruck(supplier, wh, cargo)) {
+      supplier.stock -= cargo;
+      wh.incoming += cargo;
+      dispatched++;
+    }
+  }
+}
+
+function updateLogistics(dt) {
+  S.logisticsTimer += dt;
+  if (S.logisticsTimer >= 0.6) {
+    const step = S.logisticsTimer;
+    S.logisticsTimer = 0;
+    updateProduction(step);
+    updateFood(step);
+    dispatchDeliveries();
+    let totalF = 0;
+    for (const f of S.farms) totalF += f.stock;
+    S.farmStock = totalF;
+    let totalW = 0;
+    for (const wh of S.warehouses) totalW += wh.stock;
+    S.warehouseStock = totalW;
+  }
+  S.assignTimer += dt;
+  if (S.assignTimer >= 4) {
+    S.assignTimer = 0;
+    updateSupplyAssignments();
+    updateServiceCoverage();
+  }
+}
+
+function updateServiceCoverage() {
+  if (!S.homes.length) { S.healthCoverage = 0; S.eduCoverage = 0; S.parkCoverage = 0; return; }
+  let health = 0, edu = 0, park = 0;
+  for (const home of S.homes) {
+    if (home.pop <= 0) continue;
+    if (home.access < 0) continue;
+    const hc = S.comp[home.access];
+    for (const c of S.clinics) {
+      if (c.access >= 0 && S.comp[c.access] === hc && Math.hypot(c.x - home.x, c.y - home.y) <= c.radius) { health += home.pop; break; }
+    }
+    for (const c of S.schools) {
+      if (c.access >= 0 && S.comp[c.access] === hc && Math.hypot(c.x - home.x, c.y - home.y) <= c.radius) { edu += home.pop; break; }
+    }
+    for (const c of S.parks) {
+      if (c.access >= 0 && S.comp[c.access] === hc && Math.hypot(c.x - home.x, c.y - home.y) <= (c.radius || 6)) { park += home.pop; break; }
+    }
+  }
+  const total = Math.max(1, S.population);
+  S.healthCoverage = clamp(health / total, 0, 1);
+  S.eduCoverage = clamp(edu / total, 0, 1);
+  S.parkCoverage = clamp(park / total, 0, 1);
+}
+
+function updateHappiness() {
+  const jobs = clamp(S.jobsTotal / Math.max(1, S.population * 0.5), 0, 1);
+  const traffic = clamp(S.flow / 100, 0, 1);
+  const taxPenalty = Math.max(0, (S.taxRate || 12) - 12) * 0.012;
+  const h = 0.1 + 0.4 * S.foodFactor + 0.18 * traffic + 0.14 * S.healthCoverage +
+    0.1 * S.eduCoverage + 0.05 * S.parkCoverage + 0.08 * jobs - taxPenalty;
+  S.happiness = clamp(h, 0, 1);
+}
+
+function maintenanceRate() {
+  let m = S.roadCells.length * 0.01;
+  for (let i = 0; i < N; i++) if (S.via[i]) m += 0.02;
+  for (const b of S.buildings.values()) if (b.player && b.maint) m += b.maint;
+  return m;
+}
+
+function currentHour() {
+  return ((S.dayTime / DAY_LEN) * 24 + 6) % 24;
+}
+function rushFactor() {
+  const h = currentHour();
+  const morning = Math.exp(-Math.pow((h - 8.2) / 1.35, 2));
+  const evening = Math.exp(-Math.pow((h - 18.0) / 1.55, 2));
+  const night = (h < 5.5 || h > 23.2) ? -0.38 : 0;
+  return clamp(1 + 0.3 * morning + 0.36 * evening + night, 0.55, 1.4);
+}
+
+function updateMission() {
+  if (!S) return;
+  let done = 0;
+  while (S.missionIndex < MISSIONS.length) {
+    const m = MISSIONS[S.missionIndex];
+    if (m.progress() < m.target) break;
+    S.missionIndex++;
+    S.money += m.reward;
+    done++;
+    if (done <= 2) toast('Mission accomplie', m.title + ' · +' + fmt(m.reward) + ' €');
+    if (done === 1) sfx('level');
+  }
+  if (done) {
+    if (S.missionIndex >= MISSIONS.length) toast('Ville accomplie', 'Toutes les missions sont terminées.');
+    updateHud();
+    const card = $('#mission');
+    if (card) {
+      card.classList.add('flash');
+      setTimeout(() => card.classList.remove('flash'), 900);
+    }
+    saveGame();
+  }
+}
+
+function canPlaceBuilding(i, kind) {
+  if (!S || i < 0 || i >= N) return { ok:false, reason:'Case invalide' };
+  const def = BUILD_CATALOG[kind];
+  if (!def) return { ok:false, reason:'Bâtiment inconnu' };
+  if (def.unlock && S.population < def.unlock) {
+    return { ok:false, reason:'Débloqué à ' + fmt(def.unlock) + ' habitants' };
+  }
+  if (S.money < def.cost) return { ok:false, reason:'Fonds insuffisants (' + fmt(def.cost) + ' €)' };
+  const x = i % W, y = (i / W) | 0;
+  if (x < 1 || x >= W - 1 || y < 1 || y >= H - 1) return { ok:false, reason:'Trop près du bord' };
+  if (S.buildings.has(i)) return { ok:false, reason:'Case occupée' };
+  if (S.road[i] || S.via[i] || S.terrain[i]) return { ok:false, reason:'Case non constructible' };
+  const access = findAccessCell(x, y);
+  if (access < 0) return { ok:false, reason:'Relie le bâtiment à une route' };
+  return { ok:true, access };
+}
+
+function placePlayerBuilding(i, kind) {
+  const chk = canPlaceBuilding(i, kind);
+  if (!chk.ok) {
+    toast('Impossible', chk.reason, 'alert');
+    sfx('bad');
+    return false;
+  }
+  const def = BUILD_CATALOG[kind];
+  const b = placeBuilding(i, kind, 0, undefined, chk.access, { player:true });
+  if (!b) return false;
+  S.money = Math.max(0, S.money - def.cost);
+  updateSupplyAssignments();
+  updateServiceCoverage();
+  updateHappiness();
+  updateHud();
+  updateMission();
+  saveGame();
+  sfx('build');
+  return true;
 }
 
 function chooseKind() {
@@ -916,10 +1564,10 @@ function tryGrow() {
 function removeOuterBuilding() {
   if (S.buildings.size < 28) return false;
   let best = null, bestD = -1;
-  const list = [...S.buildings.values()];
+  const list = [...S.buildings.values()].filter(b => b.kind === 'home' && !b.player);
+  if (!list.length) return false;
   for (let k = 0; k < 16; k++) {
     const b = list[(Math.random() * list.length) | 0];
-    if (b.kind === 'park') continue;
     const d = Math.hypot(b.x - CITY_X, b.y - CITY_Y) + Math.random() * 5;
     if (d > bestD) { bestD = d; best = b; }
   }
@@ -929,6 +1577,16 @@ function removeOuterBuilding() {
 
 function growthTick() {
   if (!S.started) return;
+  if (S.time > 55 && S.foodFactor < 0.3 && S.population > 90) {
+    if (Math.random() < 0.38) removeOuterBuilding();
+    if (S.time - (S.lastFamineToast || -99) > 26) {
+      S.lastFamineToast = S.time;
+      toast('Famine', 'Les commerces sont vides. Construis une ferme et un entrepôt.', 'alert');
+      sfx('bad');
+    }
+    updateMission();
+    return;
+  }
   if (S.time > 65 && S.flow < 24) {
     if (Math.random() < 0.32) removeOuterBuilding();
     if (S.time - (S.lastLeaveToast || -99) > 24) {
@@ -936,9 +1594,13 @@ function growthTick() {
       toast('Ça sature', 'Des habitants quittent la ville. Ajoute des axes.', 'alert');
       sfx('bad');
     }
+    updateMission();
     return;
   }
-  if (S.flow < 34 && S.time > 40) return;
+  if (S.flow < 34 && S.time > 40) { updateMission(); return; }
+  if (S.foodFactor < 0.45 && S.time > 35) { updateMission(); return; }
+  const happy = clamp(0.32 + S.happiness * 0.92, 0.2, 1.15);
+  if (Math.random() > happy) { updateMission(); checkPhase(); return; }
   let n = 1;
   if (S.flow > 72 && Math.random() < 0.6) n++;
   if (S.phase >= 3 && Math.random() < 0.25) n++;
@@ -956,6 +1618,7 @@ function growthTick() {
   } else {
     S.noGrowSince = 0;
   }
+  updateMission();
   checkPhase();
 }
 
@@ -1013,7 +1676,7 @@ function makeTrip() {
 }
 
 function targetCars() {
-  return Math.min(MAX_CARS, 6 + S.population * 0.088);
+  return Math.min(MAX_CARS, (6 + S.population * 0.088) * (S.rush || 1));
 }
 
 const CAR_COLORS = ['#f0e8d7','#f5d76e','#d46a5d','#5f8fc4','#77b58d','#dcdfe2','#e8a24e','#6f7f96','#c9c3b0','#8f6fae'];
@@ -1059,20 +1722,27 @@ function syncCarLane(car) {
   if (info.cell !== car.node || info.lane !== car.lane) setCarOcc(car, info.cell, info.lane);
 }
 
-function createCar(path) {
+function createCar(path, opts) {
+  opts = opts || {};
   const start = path[0];
+  const sc = start % N;
   const b = {
     path, k: 0, t: 0,
     goal: path[path.length - 1],
     node: start,
-    x: (start % W) + 0.5,
-    y: ((start / W) | 0) + 0.5,
+    x: (sc % W) + 0.5,
+    y: ((sc / W) | 0) + 0.5,
     angle: -Math.PI / 2,
     speed: FREE_SPEED * 0.5,
-    baseSpeed: FREE_SPEED * (Math.random() < 0.14 ? 0.86 : 1) * rnd(0.94, 1.06),
+    baseSpeed: opts.baseSpeed || (FREE_SPEED * (Math.random() < 0.14 ? 0.86 : 1) * rnd(0.94, 1.06)),
     wait: 0, stuck: 0,
-    color: pick(CAR_COLORS),
-    kind: Math.random() < 0.13 ? 'truck' : 'car',
+    color: opts.color || pick(CAR_COLORS),
+    kind: opts.kind || (Math.random() < 0.13 ? 'truck' : 'car'),
+    delivery: !!opts.delivery,
+    cargo: opts.cargo || 0,
+    targetBuilding: opts.targetBuilding || null,
+    sourceBuilding: opts.sourceBuilding || null,
+    arrived: false,
     born: S.time,
     dead: false
   };
@@ -1081,6 +1751,29 @@ function createCar(path) {
   const d0 = path.length > 1 ? dirIndex(path[0], path[1]) : -1;
   setCarOcc(b, start, d0);
   S.cars.push(b);
+}
+
+function createDeliveryTruck(from, to, cargo) {
+  if (!from || !to || from.access < 0 || to.access < 0) return false;
+  if (!sameComp(from, to)) return false;
+  const path = findPath(from.access, to.access);
+  if (!path) {
+    S.pathFails = (S.pathFails || 0) + 1;
+    if (S.pathFails > 8 && S.time - (S.lastPathToast || -99) > 45) {
+      S.lastPathToast = S.time;
+      toast('Livraisons bloquées', 'Relie la ferme et l’entrepôt aux commerces par la route.', 'alert');
+      sfx('bad');
+    }
+    return false;
+  }
+  createCar(path, {
+    delivery: true, cargo, targetBuilding: to, sourceBuilding: from,
+    kind: 'truck', color: '#d8b26a', baseSpeed: 1.95
+  });
+  S.pathFails = 0;
+  S.activeDeliveries = (S.activeDeliveries || 0) + 1;
+  S.deliveriesStarted = (S.deliveriesStarted || 0) + 1;
+  return true;
 }
 
 function trySpawnCar() {
@@ -1149,10 +1842,45 @@ function greenFor(cell, dx, dy) {
 function removeCar(car) {
   if (car.dead) return;
   car.dead = true;
+  if (car.delivery && !car.arrived) {
+    const dest = car.targetBuilding;
+    const src = car.sourceBuilding;
+    const cargo = car.cargo || 0;
+    if (dest) dest.incoming = Math.max(0, dest.incoming - cargo);
+    // le camion fait demi-tour : la marchandise retourne à la source
+    if (src && S.buildings.has(src.i) && src.cap) {
+      src.stock = Math.min(src.cap, src.stock + cargo);
+    }
+    S.activeDeliveries = Math.max(0, (S.activeDeliveries || 0) - 1);
+    S.lostDeliveries = (S.lostDeliveries || 0) + cargo;
+  }
   setCarOcc(car, -1, -1);
 }
 
+function arriveDelivery(car) {
+  if (car.arrived) return;
+  car.arrived = true;
+  S.activeDeliveries = Math.max(0, (S.activeDeliveries || 0) - 1);
+  const dest = car.targetBuilding;
+  const cargo = car.cargo || 0;
+  if (dest && S.buildings.has(dest.i)) {
+    dest.incoming = Math.max(0, dest.incoming - cargo);
+    const add = Math.min(cargo, Math.max(0, dest.cap - dest.stock));
+    dest.stock += add;
+    if (dest.kind === 'shop') {
+      S.deliveredToShops = (S.deliveredToShops || 0) + add;
+      if (add < cargo) S.lostDeliveries = (S.lostDeliveries || 0) + (cargo - add);
+      updateMission();
+    }
+  } else {
+    S.lostDeliveries = (S.lostDeliveries || 0) + cargo;
+  }
+  removeCar(car);
+  S.tripsDone = (S.tripsDone || 0) + 1;
+}
+
 function finishCar(car) {
+  if (car.delivery) { arriveDelivery(car); return; }
   removeCar(car);
   S.tripsDone = (S.tripsDone || 0) + 1;
 }
@@ -1202,7 +1930,7 @@ function updateCar(car, dt) {
   if (blocked) {
     car.wait += dt;
     car.stuck += dt;
-    if (car.stuck > 14 && car.wait > 8) {
+    if (car.stuck > (car.delivery ? 26 : 14) && car.wait > (car.delivery ? 12 : 8)) {
       removeCar(car);
       S.tripsLost = (S.tripsLost || 0) + 1;
       return;
@@ -1261,7 +1989,12 @@ function purgeCars() {
    Simulation
    --------------------------------------------------------------------- */
 function incomeRate() {
-  return S.population * 0.035 * (0.4 + 0.6 * S.flow / 100) + S.buildings.size * 0.03;
+  const taxMul = (S.taxRate || 12) / 12;
+  const tax = S.population * 0.03 * taxMul * (0.55 + 0.45 * S.happiness) * (0.5 + 0.5 * S.foodFactor);
+  const shops = S.shops.length * 0.14;
+  const maint = maintenanceRate();
+  S.maintenance = maint;
+  return tax + shops - maint;
 }
 
 function simulate(dt) {
@@ -1288,7 +2021,7 @@ function simulate(dt) {
   for (const car of S.cars) updateCar(car, dt);
   if (S.cars.some(c => c.dead)) S.cars = S.cars.filter(c => !c.dead);
 
-  // jauge de fluidité
+  // jauge de fluidité, heure et pointe de trafic
   S.flowTimer += dt;
   if (S.flowTimer >= 0.5) {
     S.flowTimer -= 0.5;
@@ -1297,6 +2030,16 @@ function simulate(dt) {
     S.flow += (inst - S.flow) * 0.45;
     S.flow = clamp(S.flow, 0, 100);
     S.flowAcc = 0; S.flowN = 0;
+    S.clock = currentHour();
+    S.rush = rushFactor();
+  }
+
+  // approvisionnement, livraisons, services
+  updateLogistics(dt);
+  S.happinessTimer += dt;
+  if (S.happinessTimer >= 1) {
+    S.happinessTimer = 0;
+    updateHappiness();
   }
 
   // croissance de la ville
@@ -1308,6 +2051,7 @@ function simulate(dt) {
 
   // budget
   S.money += incomeRate() * dt;
+  if (S.money < 0) S.money = 0;
   if (S.money > 999999) S.money = 999999;
 
   // sauvegarde
@@ -1831,6 +2575,80 @@ function drawBuilding(b, scale) {
       ctx.lineWidth = 0.02;
       ctx.strokeRect(x0 + 0.08, y0 + 0.12, w * 0.33, h * 0.28);
       ctx.strokeRect(-x0 - 0.08 - w * 0.33, y0 + 0.12, w * 0.33, h * 0.28);
+    } else if (b.kind === 'farm') {
+      // champs en rayures
+      ctx.fillStyle = 'rgba(104,139,77,.75)';
+      const fw = (w - 0.1) / 5;
+      for (let k = 0; k < 5; k += 2) {
+        ctx.fillRect(x0 + 0.05 + k * fw, y0 + 0.08, fw * 0.82, h - 0.16);
+      }
+      ctx.fillStyle = 'rgba(255,245,205,.28)';
+      ctx.fillRect(x0 + 0.05, y0 + 0.08, w - 0.1, 0.035);
+      // petite grange
+      ctx.fillStyle = PAL.farmRoof;
+      ctx.fillRect(-x0 - 0.28, -y0 - 0.3, 0.2, 0.17);
+      ctx.fillStyle = 'rgba(60,32,20,.5)';
+      ctx.fillRect(-x0 - 0.23, -y0 - 0.26, 0.1, 0.06);
+      ctx.strokeStyle = 'rgba(60,45,25,.35)';
+      ctx.lineWidth = 0.018;
+      ctx.strokeRect(x0 + 0.05, y0 + 0.08, w - 0.1, h - 0.16);
+    } else if (b.kind === 'warehouse') {
+      // quais de déchargement côté rue
+      const side = accessSide(b);
+      ctx.fillStyle = PAL.warehouseDoor;
+      if (side === 0) {
+        ctx.fillRect(x0 + 0.12, y0 + 0.02, w * 0.28, 0.1);
+        ctx.fillRect(x0 + w * 0.54, y0 + 0.02, w * 0.28, 0.1);
+      } else if (side === 2) {
+        ctx.fillRect(x0 + 0.12, -y0 - 0.12, w * 0.28, 0.1);
+        ctx.fillRect(x0 + w * 0.54, -y0 - 0.12, w * 0.28, 0.1);
+      } else if (side === 1) {
+        ctx.fillRect(-x0 - 0.12, y0 + 0.12, 0.1, h * 0.28);
+        ctx.fillRect(-x0 - 0.12, y0 + h * 0.54, 0.1, h * 0.28);
+      } else {
+        ctx.fillRect(x0 + 0.02, y0 + 0.12, 0.1, h * 0.28);
+        ctx.fillRect(x0 + 0.02, y0 + h * 0.54, 0.1, h * 0.28);
+      }
+      ctx.fillStyle = 'rgba(240,238,222,.42)';
+      ctx.fillRect(x0 + 0.1, y0 + h - 0.18, w - 0.2, 0.04);
+      ctx.strokeStyle = 'rgba(250,245,225,.28)';
+      ctx.lineWidth = 0.02;
+      ctx.strokeRect(x0 + 0.1, y0 + 0.12, w - 0.2, h - 0.32);
+      // palettes
+      ctx.fillStyle = 'rgba(226,190,110,.8)';
+      ctx.fillRect(-x0 - 0.24, -y0 - 0.22, 0.11, 0.09);
+    } else if (b.kind === 'clinic') {
+      // croix rouge
+      ctx.fillStyle = PAL.cross;
+      const cw = w * 0.22, ch = h * 0.44;
+      ctx.fillRect(-cw / 2, -ch / 2, cw, ch);
+      ctx.fillRect(-h * 0.22, -cw / 2, h * 0.44, cw);
+      ctx.fillStyle = 'rgba(255,255,255,.24)';
+      ctx.fillRect(x0 + 0.08, y0 + 0.08, w - 0.16, 0.035);
+      ctx.strokeStyle = 'rgba(80,72,54,.28)';
+      ctx.lineWidth = 0.018;
+      ctx.strokeRect(x0 + 0.08, y0 + 0.08, w - 0.16, h - 0.16);
+    } else if (b.kind === 'school') {
+      // cour + fenêtres
+      ctx.fillStyle = 'rgba(110,150,86,.6)';
+      ctx.fillRect(x0 + 0.06, y0 + h - 0.22, w * 0.38, 0.16);
+      ctx.fillStyle = 'rgba(250,242,218,.55)';
+      for (let k = 0; k < 3; k++) {
+        ctx.fillRect(x0 + 0.1 + k * 0.16, y0 + 0.12, 0.09, 0.08);
+      }
+      ctx.fillStyle = 'rgba(255,255,255,.24)';
+      ctx.fillRect(x0 + 0.08, y0 + 0.06, w - 0.16, 0.035);
+      // mât
+      ctx.fillStyle = 'rgba(80,60,35,.55)';
+      ctx.fillRect(-x0 - 0.15, -y0 - 0.28, 0.025, 0.2);
+      ctx.fillStyle = '#e0a64b';
+      ctx.fillRect(-x0 - 0.13, -y0 - 0.28, 0.09, 0.055);
+    }
+    if (b.player) {
+      ctx.fillStyle = 'rgba(255,200,87,.95)';
+      ctx.beginPath();
+      ctx.arc(x0 + w - 0.08, y0 + 0.08, 0.045, 0, 6.3);
+      ctx.fill();
     }
   }
   ctx.restore();
@@ -1927,6 +2745,15 @@ function drawCar(car, night) {
   ctx.strokeStyle = 'rgba(20,30,28,.5)';
   ctx.lineWidth = 0.016;
   ctx.stroke();
+  if (car.delivery) {
+    ctx.fillStyle = '#8fae6b';
+    ctx.fillRect(-L * 0.38, -Wd / 2 + 0.03, L * 0.46, Wd - 0.06);
+    ctx.strokeStyle = 'rgba(38,58,30,.5)';
+    ctx.lineWidth = 0.02;
+    ctx.strokeRect(-L * 0.38, -Wd / 2 + 0.03, L * 0.46, Wd - 0.06);
+    ctx.fillStyle = 'rgba(34,52,28,.45)';
+    ctx.fillRect(-L * 0.3, -0.018, L * 0.3, 0.036);
+  }
   // toit / pare-brise
   ctx.fillStyle = 'rgba(26,39,44,.78)';
   if (car.kind === 'truck') {
@@ -1975,7 +2802,94 @@ function drawJamMarks() {
   }
 }
 
+function previewColor(kind) {
+  if (kind === 'farm') return PAL.farm[0];
+  if (kind === 'warehouse') return PAL.warehouse[0];
+  if (kind === 'shop') return PAL.shop[0];
+  if (kind === 'clinic') return PAL.clinic;
+  if (kind === 'school') return PAL.school;
+  if (kind === 'factory') return PAL.factory[0];
+  return PAL.park;
+}
+
+function drawSupplyOverlay() {
+  if (!S.overlaySupply) return;
+  // trajets des camions de livraison
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,205,95,.72)';
+  ctx.lineWidth = 0.09;
+  ctx.setLineDash([0.18, 0.14]);
+  for (const c of S.cars) {
+    if (!c.delivery) continue;
+    ctx.beginPath();
+    for (let k = c.k; k < c.path.length; k++) {
+      const n = c.path[k] % N;
+      const x = (n % W) + 0.5, y = ((n / W) | 0) + 0.5;
+      if (k === c.k) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  const list = [...S.farms, ...S.warehouses, ...S.shops];
+  for (const b of list) {
+    const pct = b.cap ? clamp(b.stock / b.cap, 0, 1) : 0;
+    const typeCol = b.kind === 'farm' ? '#8be0a5' : b.kind === 'warehouse' ? '#8ec7e6' : '#ffc857';
+    ctx.strokeStyle = typeCol;
+    ctx.globalAlpha = 0.36;
+    ctx.lineWidth = 0.045;
+    roundRect(ctx, b.x + 0.03, b.y + 0.03, 0.94, 0.94, 0.08);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    const x = b.x + 0.08, y = b.y - 0.52, w = 0.84, h = 0.14;
+    ctx.fillStyle = 'rgba(10,15,14,.78)';
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = pct >= 0.55 ? '#8be0a5' : pct >= 0.22 ? '#ffc857' : '#ff7d6b';
+    ctx.fillRect(x, y, w * pct, h);
+    ctx.strokeStyle = 'rgba(255,255,255,.28)';
+    ctx.lineWidth = 0.018;
+    ctx.strokeRect(x, y, w, h);
+  }
+}
+
+function drawSupplyAlerts() {
+  const pulse = 0.55 + 0.45 * Math.sin(S.time * 4);
+  for (const sh of S.shops) {
+    const pct = sh.cap ? sh.stock / sh.cap : 0;
+    if (pct >= 0.18) continue;
+    ctx.fillStyle = pct <= 0.01
+      ? 'rgba(255,96,80,' + (0.55 + 0.4 * pulse) + ')'
+      : 'rgba(255,200,90,' + (0.5 + 0.3 * pulse) + ')';
+    ctx.beginPath();
+    ctx.arc(sh.x + 0.5, sh.y + 0.13, 0.085, 0, 6.3);
+    ctx.fill();
+  }
+}
+
 function drawPreview() {
+  if (currentTool === 'place' && placeKind && hoverCell >= 0) {
+    const i = hoverCell, x = i % W, y = (i / W) | 0;
+    const chk = canPlaceBuilding(i, placeKind);
+    const col = chk.ok ? 'rgba(139,224,165,' : 'rgba(255,125,107,';
+    ctx.fillStyle = col + '.18)';
+    ctx.fillRect(x + 0.03, y + 0.03, 0.94, 0.94);
+    ctx.fillStyle = col + '.28)';
+    roundRect(ctx, x + 0.06, y + 0.06, 0.88, 0.88, 0.07);
+    ctx.fill();
+    const prev = {
+      x, y, kind: placeKind, h: 0.5, hs: 0.5, seed: 9,
+      color: previewColor(placeKind), access: -1, born: S.time
+    };
+    ctx.globalAlpha = 0.6;
+    drawBuilding(prev, 0.9);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = chk.ok ? '#8be0a5' : '#ff7d6b';
+    ctx.lineWidth = 0.055;
+    roundRect(ctx, x + 0.04, y + 0.04, 0.92, 0.92, 0.08);
+    ctx.stroke();
+    return;
+  }
   if (hoverCell >= 0 && !dragState) {
     const i = hoverCell, x = i % W, y = (i / W) | 0;
     ctx.fillStyle = 'rgba(255,216,122,.10)';
@@ -2057,8 +2971,10 @@ function render() {
     g.fillRect(0, 0, W, H);
   }
   drawBuildingLights(night);
+  drawSupplyAlerts();
   drawJamMarks();
   for (const car of S.cars) drawCar(car, night);
+  drawSupplyOverlay();
   drawPreview();
 
   g.restore();
@@ -2133,8 +3049,14 @@ function planStroke(a, b, tool) {
     } else if (tool === 'via') {
       if (!S.via[i]) { cost += TOOL_COST.via; built++; }
     } else if (tool === 'bulldoze') {
-      if (hasBuilding) removedBuildings++;
-      else if (S.road[i] || S.via[i]) { cost -= TOOL_COST.bulldoze; removed++; }
+      if (hasBuilding) {
+        removedBuildings++;
+        const b = S.buildings.get(i);
+        if (b && b.player) {
+          const def = BUILD_CATALOG[b.kind];
+          if (def) cost -= Math.round(def.cost * 0.25);
+        }
+      } else if (S.road[i] || S.via[i]) { cost -= TOOL_COST.bulldoze; removed++; }
     }
   }
   if (valid && tool === 'via') {
@@ -2166,6 +3088,10 @@ function applyStroke(plan) {
       }
     }
     recomputeTotals();
+    updateSupplyAssignments();
+    updateServiceCoverage();
+    updateHappiness();
+    updateMission();
   } else {
     for (const i of plan.cells) {
       if (tool === 'route') {
@@ -2241,6 +3167,10 @@ cv.addEventListener('pointerdown', e => {
   }
   if (pointers.size > 2) return;
   const cell = screenToCell(p.x, p.y);
+  if (currentTool === 'place' && placeKind && cell) {
+    placePlayerBuilding(cell.i, placeKind);
+    return;
+  }
   startDrag(cell);
 });
 
@@ -2274,6 +3204,7 @@ cv.addEventListener('pointermove', e => {
   }
 
   if (dragState) updateDrag(cell);
+  else if (currentTool === 'place' && placeKind && cell && pointers.size === 0) showPlaceTip(cell, p);
   else if (pointers.size === 0) hideTip();
 });
 
@@ -2321,6 +3252,7 @@ window.addEventListener('orientationchange', () => setTimeout(resize, 120));
    --------------------------------------------------------------------- */
 const params = new URLSearchParams(location.search);
 let currentTool = 'route';
+let placeKind = null;
 let uiPause = false;
 let hudAcc = 0;
 let muted = false;
@@ -2361,6 +3293,7 @@ function sfx(kind) {
   else if (kind === 'bridge') { beep(190, 0.14, 'sine', 0.045); beep(280, 0.09, 'triangle', 0.018, 0.05); }
   else if (kind === 'via') { beep(300, 0.08, 'square', 0.014); beep(520, 0.11, 'triangle', 0.02, 0.055); }
   else if (kind === 'demolish') beep(120, 0.11, 'sawtooth', 0.028);
+  else if (kind === 'build') { beep(330, 0.08, 'triangle', 0.025); beep(470, 0.1, 'triangle', 0.02, 0.06); }
   else if (kind === 'bad') beep(105, 0.17, 'square', 0.028);
   else if (kind === 'level') [523, 659, 784, 1046].forEach((f, i) => beep(f, 0.16, 'triangle', 0.03, i * 0.085));
 }
@@ -2392,13 +3325,34 @@ function updateHud() {
   if (!S) return;
   const pop = Math.round(S.population);
   $('#statPop').textContent = fmt(pop);
-  $('#statMoney').textContent = fmt(S.money) + ' €';
+  let moneyTxt = fmt(S.money) + ' €';
+  if (window.innerWidth < 700 && S.money >= 10000) {
+    const k = S.money / 1000;
+    moneyTxt = (k >= 100 ? Math.round(k) : k.toFixed(1).replace('.', ',')) + ' k€';
+  }
+  $('#statMoney').textContent = moneyTxt;
+  const moneyChip = $('#statMoney').closest('.chip');
+  if (moneyChip) moneyChip.title = 'Budget : ' + fmt(S.money) + ' €';
   $('#statFlow').textContent = String(Math.round(S.flow));
   $('#flowBar').style.width = S.flow.toFixed(1) + '%';
   const chip = $('#flowChip');
   chip.classList.toggle('good', S.flow >= 62);
   chip.classList.toggle('warn', S.flow < 62 && S.flow >= 38);
   chip.classList.toggle('bad', S.flow < 38);
+  const foodPct = Math.round(S.foodFactor * 100);
+  $('#statFood').textContent = foodPct + ' %';
+  $('#foodBar').style.width = foodPct.toFixed(1) + '%';
+  const foodChip = $('#foodChip');
+  if (foodChip) {
+    foodChip.classList.toggle('good', foodPct >= 72);
+    foodChip.classList.toggle('warn', foodPct < 72 && foodPct >= 40);
+    foodChip.classList.toggle('bad', foodPct < 40);
+    foodChip.title = foodPct + ' % approvisionnés · ' + fmt(S.foodStock) + ' provisions en commerce';
+  }
+  const hh = Math.floor(S.clock || currentHour());
+  const mm = Math.floor(((S.clock || currentHour()) - hh) * 60);
+  const clockEl = $('#cityClock');
+  if (clockEl) clockEl.textContent = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
   $('#phaseName').textContent = PHASES[S.phase].name;
   const next = PHASES[S.phase + 1];
   if (next) {
@@ -2423,6 +3377,243 @@ function updateHud() {
   });
   const snd = $('#menu [data-act="sound"]');
   if (snd) snd.textContent = 'Son : ' + (muted ? 'coupé' : 'activé');
+  const ov = $('#menu [data-act="overlay"]');
+  if (ov) ov.textContent = S.overlaySupply ? 'Masquer l’approvisionnement' : 'Vue approvisionnement';
+  updateMissionCard();
+}
+
+function updateMissionCard() {
+  const el = $('#mission');
+  if (!el) return;
+  const m = MISSIONS[S.missionIndex];
+  if (!m) {
+    el.classList.remove('hidden');
+    $('#mTitle').textContent = 'Ville accomplie';
+    $('#mDesc').textContent = 'Toutes les missions sont terminées. La ville peut encore grandir.';
+    $('#mReward').textContent = '';
+    $('#mProg').textContent = '100 %';
+    $('#mProgress').style.width = '100%';
+    $('#mBuild').style.display = 'none';
+    return;
+  }
+  el.classList.remove('hidden');
+  const p = Math.min(m.target, m.progress());
+  $('#mTitle').textContent = m.title;
+  $('#mDesc').textContent = m.desc;
+  $('#mReward').textContent = '+' + fmt(m.reward) + ' €';
+  $('#mProg').textContent = fmt(Math.floor(p)) + ' / ' + fmt(m.target);
+  $('#mProgress').style.width = clamp(p / Math.max(1, m.target) * 100, 0, 100).toFixed(1) + '%';
+  $('#mBuild').style.display = m.buildKind ? '' : 'none';
+}
+
+function renderBuildCatalog(preferred) {
+  const grid = $('#buildGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  for (const key of Object.keys(BUILD_CATALOG)) {
+    const def = BUILD_CATALOG[key];
+    const locked = def.unlock && S.population < def.unlock;
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'bcard' + (locked ? ' locked' : '') + (preferred === key ? ' preferred' : '');
+    card.dataset.kind = key;
+    card.innerHTML = '<span class="bico">' + def.icon + '</span>' +
+      '<b>' + def.label + '</b>' +
+      '<span class="bcost">' + fmt(def.cost) + ' € · ' + def.maint.toFixed(2).replace('.', ',') + ' €/s</span>' +
+      '<p>' + def.desc + '</p>' +
+      (locked ? '<span class="lockTag">' + fmt(def.unlock) + ' hab.</span>' : '');
+    card.addEventListener('click', () => {
+      if (locked) {
+        toast('Bâtiment verrouillé', 'Débloqué à ' + fmt(def.unlock) + ' habitants.', 'alert');
+        sfx('bad');
+        return;
+      }
+      armPlacement(key);
+    });
+    grid.appendChild(card);
+  }
+}
+
+function openBuildSheet(preferred) {
+  if (!S || !S.started) return;
+  uiPause = true;
+  hideTip();
+  renderBuildCatalog(preferred || null);
+  $('#buildSheet').classList.add('on');
+  $('#paused').classList.remove('on');
+}
+
+function armPlacement(kind) {
+  const def = BUILD_CATALOG[kind];
+  if (!def) return;
+  placeKind = kind;
+  currentTool = 'place';
+  document.querySelectorAll('.tool').forEach(b => b.classList.toggle('sel', b.dataset.tool === 'place'));
+  $('#buildSheet').classList.remove('on');
+  if (!anySheetOpen() && S && S.started) uiPause = false;
+  $('#placeText').textContent = def.label + ' · ' + fmt(def.cost) + ' € · touche une case';
+  $('#placeBar').classList.add('on');
+  $('#paused').classList.remove('on');
+  hideTip();
+}
+
+function endPlacement() {
+  placeKind = null;
+  $('#placeBar').classList.remove('on');
+  selectTool('route');
+}
+
+function setSupplyOverlay(on) {
+  S.overlaySupply = !!on;
+  $('#supplyLegend').classList.toggle('on', S.overlaySupply);
+  const ov = $('#menu [data-act="overlay"]');
+  if (ov) ov.textContent = S.overlaySupply ? 'Masquer l’approvisionnement' : 'Vue approvisionnement';
+  updateHud();
+}
+
+function missionLineHtml() {
+  const m = MISSIONS[S.missionIndex];
+  if (!m) return '<div class="missionLine"><b>Ville accomplie</b> — toutes les missions sont terminées.</div>';
+  const p = Math.min(m.target, m.progress());
+  return '<div class="missionLine"><b>Mission : ' + m.title + '</b><br>' + m.desc +
+    ' <span style="color:#ffc857">(' + fmt(p) + '/' + fmt(m.target) + ')</span></div>';
+}
+
+function renderCityContent() {
+  const box = $('#cityContent');
+  if (!box) return;
+  let html = missionLineHtml();
+  if (cityTab === 'services') {
+    const unempl = clamp(1 - S.jobsTotal / Math.max(1, S.population * 0.5), 0, 1);
+    const hp = Math.round(S.healthCoverage * 100);
+    const ep = Math.round(S.eduCoverage * 100);
+    const pp = Math.round(S.parkCoverage * 100);
+    const happy = Math.round(S.happiness * 100);
+    html += '<div class="cstats">' +
+      '<div class="cstat"><small>Bonheur</small><b class="' + (happy >= 70 ? 'good' : happy >= 45 ? 'warn' : 'bad') + '">' + happy + ' %</b></div>' +
+      '<div class="cstat"><small>Santé couverte</small><b>' + hp + ' %</b></div>' +
+      '<div class="cstat"><small>Éducation couverte</small><b>' + ep + ' %</b></div>' +
+      '<div class="cstat"><small>Chômage estimé</small><b>' + Math.round(unempl * 100) + ' %</b></div>' +
+      '</div>' +
+      '<div class="csection"><h4>Couverture</h4>' +
+      '<div class="crow"><span>Cliniques</span><b>' + (hp >= 70 ? 'bonne' : hp >= 35 ? 'partielle' : 'insuffisante') + '</b></div>' +
+      '<div class="cbar good"><i style="width:' + hp + '%"></i></div>' +
+      '<div class="crow"><span>Écoles</span><b>' + (ep >= 70 ? 'bonne' : ep >= 35 ? 'partielle' : 'insuffisante') + '</b></div>' +
+      '<div class="cbar good"><i style="width:' + ep + '%"></i></div>' +
+      '<div class="crow"><span>Parcs et espaces verts</span><b>' + pp + ' %</b></div>' +
+      '<div class="crow"><span>Cliniques · écoles · parcs</span><b>' + S.clinics.length + ' · ' + S.schools.length + ' · ' + S.parks.length + '</b></div>' +
+      '<div class="crow"><span>Emplois / habitants</span><b>' + fmt(S.jobsTotal) + ' / ' + fmt(Math.round(S.population)) + '</b></div>' +
+      '<div class="crow"><span>Circulation</span><b>' + Math.round(S.flow) + ' %</b></div>' +
+      '</div>' +
+      '<div class="csection"><h4>Améliorer</h4><p>' +
+      (hp < 55 && S.population > 400 ? 'Ouvre une clinique près des quartiers d’habitation.' : 'La santé est correctement couverte.') + ' ' +
+      (ep < 55 && S.population > 800 ? 'Une école améliorera le bonheur des familles.' : 'Continue à équilibrer services et emplois.') +
+      '</p>' +
+      (S.population >= 500
+        ? '<button class="cbtn" data-goto="clinic">Clinique · 1 400 €</button>'
+        : '<span style="font-size:10px;color:#8f9a90">Clinique débloquée à 500 hab.</span> ') +
+      (S.population >= 1100
+        ? '<button class="cbtn" data-goto="school" style="background:#ffffff10;color:var(--ink);border:1px solid var(--line)">École · 1 800 €</button>'
+        : '<span style="font-size:10px;color:#8f9a90">École débloquée à 1 100 hab.</span> ') +
+      '<button class="cbtn" data-goto="park" style="background:#ffffff10;color:var(--ink);border:1px solid var(--line)">Parc · 300 €</button></div>';
+  } else if (cityTab === 'budget') {
+    const taxMul = (S.taxRate || 12) / 12;
+    const tax = S.population * 0.03 * taxMul * (0.55 + 0.45 * S.happiness) * (0.5 + 0.5 * S.foodFactor);
+    const shopRev = S.shops.length * 0.14;
+    const maint = maintenanceRate();
+    let viaCount = 0;
+    for (let i = 0; i < N; i++) if (S.via[i]) viaCount++;
+    const roadMaint = S.roadCells.length * 0.01 + viaCount * 0.02;
+    const buildMaint = Math.max(0, maint - roadMaint);
+    const net = tax + shopRev - maint;
+    html += '<div class="cstats">' +
+      '<div class="cstat"><small>Trésorerie</small><b>' + fmt(S.money) + ' €</b></div>' +
+      '<div class="cstat"><small>Résultat</small><b class="' + (net >= 0 ? 'good' : 'bad') + '">' + (net >= 0 ? '+' : '') + net.toFixed(1) + ' €/s</b></div>' +
+      '<div class="cstat"><small>Revenus</small><b>+' + (tax + shopRev).toFixed(1) + ' €/s</b></div>' +
+      '<div class="cstat"><small>Entretien</small><b>−' + maint.toFixed(1) + ' €/s</b></div>' +
+      '</div>' +
+      '<div class="csection"><h4>Détail</h4>' +
+      '<div class="crow"><span>Taxes des habitants</span><b>+' + tax.toFixed(1) + ' €/s</b></div>' +
+      '<div class="crow"><span>Activité des commerces</span><b>+' + shopRev.toFixed(1) + ' €/s</b></div>' +
+      '<div class="crow"><span>Entretien des routes et viaducs</span><b>−' + roadMaint.toFixed(1) + ' €/s</b></div>' +
+      '<div class="crow"><span>Entretien des bâtiments construits</span><b>−' + buildMaint.toFixed(1) + ' €/s</b></div>' +
+      '<div class="crow"><span>Bâtiments construits</span><b>' + [...S.buildings.values()].filter(b => b.player).length + '</b></div>' +
+      '</div>' +
+      '<div class="csection"><h4>Fiscalité</h4><p>Un taux élevé remplit les caisses, mais pèse sur le bonheur et donc sur la croissance.</p>' +
+      '<div class="taxRow"><input type="range" id="taxSlider" min="6" max="24" step="1" value="' + (S.taxRate || 12) + '"><b id="taxVal">' + (S.taxRate || 12) + ' %</b></div></div>' +
+      '<div class="csection"><h4>Équilibre</h4><p>' +
+      (net < 0 ? 'Le budget est déficitaire : construis moins de bâtiments coûteux ou développe la population et les commerces.' : 'Le budget est à l’équilibre. Les taxes et les commerces financent l’entretien.') +
+      '</p></div>';
+  } else {
+    const foodPct = Math.round(S.foodFactor * 100);
+    const low = S.shops.filter(sh => sh.cap && sh.stock / sh.cap < 0.4)
+      .sort((a, b) => a.stock / a.cap - b.stock / b.cap).slice(0, 6);
+    const prod = S.farms.reduce((a, f) => a + f.produce, 0);
+    const trucks = S.cars.filter(c => c.delivery).length;
+    html += '<div class="cstats">' +
+      '<div class="cstat"><small>Habitants approvisionnés</small><b class="' + (foodPct >= 72 ? 'good' : foodPct >= 40 ? 'warn' : 'bad') + '">' + foodPct + ' %</b></div>' +
+      '<div class="cstat"><small>Stock des commerces</small><b>' + fmt(S.foodStock) + '</b></div>' +
+      '<div class="cstat"><small>Stock des entrepôts</small><b>' + fmt(S.warehouseStock) + '</b></div>' +
+      '<div class="cstat"><small>Camions en route</small><b>' + trucks + '</b></div>' +
+      '</div>' +
+      '<div class="cbar ' + (foodPct >= 72 ? 'good' : foodPct >= 40 ? 'warn' : 'bad') + '"><i style="width:' + foodPct + '%"></i></div>' +
+      '<div class="crow"><span>Production des fermes</span><b>' + prod.toFixed(1) + ' provisions/s</b></div>' +
+      '<div class="crow"><span>Demande des habitants</span><b>' + S.foodDemand.toFixed(1) + ' provisions/s</b></div>' +
+      '<div class="crow"><span>Fermes · entrepôts · marchés</span><b>' + S.farms.length + ' · ' + S.warehouses.length + ' · ' + S.shops.length + '</b></div>' +
+      '<div class="crow"><span>Habitants sans commerce à portée</span><b>' + fmt(S.uncoveredPop) + '</b></div>' +
+      '<div class="crow"><span>Provisions livrées aux commerces</span><b>' + fmt(S.deliveredToShops) + '</b></div>' +
+      '<div class="crow"><span>Livraisons annulées (camions bloqués)</span><b>' + fmt(S.lostDeliveries) + '</b></div>';
+    if (low.length) {
+      html += '<div class="csection"><h4>Commerces à réapprovisionner</h4>';
+      for (const sh of low) {
+        const pct = clamp(sh.stock / sh.cap * 100, 0, 100);
+        const cls = pct < 18 ? 'bad' : pct < 40 ? 'warn' : '';
+        html += '<div class="shoprow"><span>' + Math.floor(sh.stock) + '/' + sh.cap + '</span>' +
+          '<span class="sbar"><i class="' + cls + '" style="width:' + pct.toFixed(0) + '%"></i></span>' +
+          '<span>' + sh.servedPop + ' hab.</span></div>';
+      }
+      html += '</div>';
+    }
+    html += '<div class="csection"><h4>Actions</h4><p>' +
+      (S.farms.length === 0
+        ? 'Aucune ferme : la ville dépend de ses stocks de départ.'
+        : prod < S.foodDemand * 0.95
+          ? 'La production est inférieure à la demande : construis une nouvelle ferme avant que les stocks ne fondent.'
+          : 'La chaîne ferme → entrepôt → marché tourne si les routes relient les bâtiments.') +
+      ' ' + (S.warehouses.length === 0 ? 'Un entrepôt permet de stocker et de répartir les provisions.' : '') +
+      ' ' + (S.uncoveredPop > 0 ? 'Des habitants n’ont aucun commerce à portée : ouvre un marché dans leur quartier.' : '') +
+      '</p><button class="cbtn" data-goto="farm">Ferme · 700 €</button>' +
+      '<button class="cbtn" data-goto="warehouse" style="background:#ffffff10;color:var(--ink);border:1px solid var(--line)">Entrepôt · 1 000 €</button>' +
+      '<button class="cbtn" data-goto="shop" style="background:#ffffff10;color:var(--ink);border:1px solid var(--line)">Marché · 650 €</button>' +
+      '<button class="cbtn" data-overlay="1" style="background:#ffffff10;color:var(--ink);border:1px solid var(--line)">Voir sur la carte</button></div>';
+  }
+  box.innerHTML = html;
+}
+
+let cityTab = 'supply';
+function openCitySheet(tab) {
+  if (!S || !S.started) return;
+  cityTab = tab || cityTab || 'supply';
+  uiPause = true;
+  hideTip();
+  document.querySelectorAll('.ctabs button').forEach(b => b.classList.toggle('sel', b.dataset.tab === cityTab));
+  renderCityContent();
+  $('#citySheet').classList.add('on');
+  $('#paused').classList.remove('on');
+}
+
+function showPlaceTip(cell, p) {
+  if (!placeKind) return;
+  const def = BUILD_CATALOG[placeKind];
+  if (!def) return;
+  const chk = canPlaceBuilding(cell.i, placeKind);
+  const tip = $('#tip');
+  if (!tip) return;
+  tip.textContent = chk.ok ? def.label + ' · ' + fmt(def.cost) + ' €' : chk.reason;
+  tip.style.left = p.x + 'px';
+  tip.style.top = p.y + 'px';
+  tip.style.display = 'block';
+  tip.classList.toggle('bad', !chk.ok);
 }
 
 function showPlanTip(plan, p) {
@@ -2433,7 +3624,7 @@ function showPlanTip(plan, p) {
   if (bad) txt = plan.reason;
   else if (plan.tool === 'bulldoze') {
     txt = 'Démolir';
-    if (plan.removed) txt += ' · +' + fmt(-plan.cost) + ' €';
+    if (plan.cost < 0) txt += ' · +' + fmt(-plan.cost) + ' €';
     if (plan.removedBuildings) txt += ' · ' + plan.removedBuildings + ' bâtiment' + (plan.removedBuildings > 1 ? 's' : '');
   } else {
     const n = plan.built;
@@ -2461,6 +3652,11 @@ function setSpeed(n) {
 
 function selectTool(t) {
   currentTool = t;
+  if (t !== 'place') {
+    placeKind = null;
+    const pb = $('#placeBar');
+    if (pb) pb.classList.remove('on');
+  }
   document.querySelectorAll('.tool').forEach(b => b.classList.toggle('sel', b.dataset.tool === t));
   hideTip();
 }
@@ -2495,18 +3691,23 @@ function startNewCity(seed) {
   hideIntro();
   document.querySelectorAll('.sheet.on').forEach(el => el.classList.remove('on'));
   uiPause = false;
+  placeKind = null;
+  $('#placeBar').classList.remove('on');
+  $('#supplyLegend').classList.remove('on');
   createState(seed);
   buildShimmer();
   S.started = true;
   S.paused = false;
   S.victoryShown = false;
+  S.overlaySupply = false;
+  cityTab = 'supply';
   selectTool('route');
   recenter();
   resize();
   updateHud();
   setSpeed(1);
   hideTip();
-  toast('Nouvelle ville', 'Un hameau vient de naître au bord de l’eau.');
+  toast('Nouvelle ville', 'Un hameau vient de naître au bord de l’eau. Nourris-le !');
   saveGame();
 }
 
@@ -2523,11 +3724,15 @@ function saveGame() {
       if (S.via[i]) via.push(i);
       if (S.ramp[i]) ramp.push(i);
     }
-    for (const b of S.buildings.values()) buildings.push([b.i, b.kind, b.seed]);
+    for (const b of S.buildings.values()) {
+      buildings.push([b.i, b.kind, b.seed, Math.round((b.stock || 0) * 10) / 10, b.player ? 1 : 0]);
+    }
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       v: 1, seed: S.seed, money: Math.round(S.money * 100) / 100, time: S.time,
       dayTime: S.dayTime, road, bridge, via, ramp, buildings,
-      won: !!S.won, tripsDone: S.tripsDone || 0
+      won: !!S.won, tripsDone: S.tripsDone || 0,
+      missionIndex: S.missionIndex || 0, deliveredToShops: Math.round(S.deliveredToShops || 0),
+      foodFactor: Math.round(S.foodFactor * 100) / 100, taxRate: S.taxRate || 12
     }));
     const hint = $('#saveHint');
     if (hint) hint.textContent = 'Sauvegardé à l’instant';
@@ -2537,10 +3742,13 @@ function saveGame() {
 function loadGame(data) {
   try {
     if (!data || data.v !== 1) return false;
+    const oldVersion = data.missionIndex === undefined;
     createState(data.seed || 20261201);
     S.road.fill(0); S.via.fill(0); S.ramp.fill(0); S.bridge.fill(0);
     S.buildings.clear();
     S.homes.length = 0; S.workplaces.length = 0;
+    S.shops.length = 0; S.farms.length = 0; S.warehouses.length = 0;
+    S.clinics.length = 0; S.schools.length = 0; S.parks.length = 0;
     S.population = 0; S.jobsTotal = 0;
     const apply = (arr, target) => {
       if (!Array.isArray(arr)) return;
@@ -2560,24 +3768,40 @@ function loadGame(data) {
         const i = row[0] | 0;
         const kind = row[1];
         if (!KIND_LABEL[kind]) continue;
-        if (row[2] !== undefined) placeBuilding(i, kind, -100, row[2] | 0);
-        else placeBuilding(i, kind, -100);
+        const opts = { player: !!row[4], stock: typeof row[3] === 'number' ? row[3] : undefined };
+        if (oldVersion && kind === 'shop' && opts.stock === undefined) opts.stock = 45;
+        if (row[2] !== undefined) placeBuilding(i, kind, -100, row[2] | 0, undefined, opts);
+        else placeBuilding(i, kind, -100, undefined, undefined, opts);
       }
     }
     rebuildNet();
     recomputeTotals();
     renderTerrain();
     S.money = typeof data.money === 'number' ? data.money : START_MONEY;
+    S.taxRate = typeof data.taxRate === 'number' ? clamp(data.taxRate, 6, 24) : 12;
     S.time = data.time || 0;
     S.dayTime = data.dayTime || DAY_LEN * 0.23;
     S.tripsDone = data.tripsDone || 0;
     S.won = !!data.won;
+    S.missionIndex = data.missionIndex || 0;
+    S.deliveredToShops = data.deliveredToShops || 0;
+    S.foodFactor = typeof data.foodFactor === 'number' ? clamp(data.foodFactor, 0, 1) : 1;
+    S.activeDeliveries = 0;
+    S.assignTimer = 3.9;
+    S.logisticsTimer = 0;
     S.phase = 0;
     while (S.phase < PHASES.length - 1 && S.population >= PHASES[S.phase + 1].pop) S.phase++;
     S.flow = 100; S.flowEMA = 100;
     S.started = true; S.paused = false; S.speed = 1;
     S.victoryShown = S.won;
+    updateSupplyAssignments();
+    updateServiceCoverage();
+    updateHappiness();
     buildShimmer();
+    updateMission();
+    if (oldVersion) {
+      setTimeout(() => toast('Ville mise à jour', 'La ville doit être nourrie : construis des fermes, des entrepôts et des marchés.'), 900);
+    }
     return true;
   } catch (e) {
     console.warn('Sauvegarde illisible', e);
@@ -2605,6 +3829,8 @@ function showVictory() {
       '<div class="costline"><span>Budget</span><b id="vicMoney"></b></div>' +
       '<div class="costline"><span>Trajets effectués</span><b id="vicTrips"></b></div>' +
       '<div class="costline"><span>Circulation</span><b id="vicFlow"></b></div>' +
+      '<div class="costline"><span>Approvisionnement</span><b id="vicFood"></b></div>' +
+      '<div class="costline"><span>Bonheur</span><b id="vicHappy"></b></div>' +
       '<div class="modalbtns"><button class="main" data-vic="continue">Continuer à jouer</button>' +
       '<button data-vic="new">Nouvelle ville</button></div></div>';
     document.body.appendChild(el);
@@ -2621,11 +3847,13 @@ function showVictory() {
       }
     });
   }
-  document.getElementById('vicLead').textContent = 'Ta ville est devenue une métropole de ' + fmt(S.population) + ' habitants. Le réseau tient — pour l’instant.';
+  document.getElementById('vicLead').textContent = 'Ta ville est devenue une métropole de ' + fmt(S.population) + ' habitants. Les marchés, les camions et les services tiennent le coup — pour l’instant.';
   document.getElementById('vicPop').textContent = fmt(S.population) + ' habitants';
   document.getElementById('vicMoney').textContent = fmt(S.money) + ' €';
   document.getElementById('vicTrips').textContent = fmt(S.tripsDone || 0);
   document.getElementById('vicFlow').textContent = Math.round(S.flow) + ' %';
+  document.getElementById('vicFood').textContent = Math.round(S.foodFactor * 100) + ' %';
+  document.getElementById('vicHappy').textContent = Math.round(S.happiness * 100) + ' %';
   el.classList.add('on');
   sfx('level');
   saveGame();
@@ -2691,7 +3919,51 @@ function frame(ts) {
    Câblage
    --------------------------------------------------------------------- */
 document.querySelectorAll('.tool').forEach(b => {
-  b.addEventListener('click', () => { initAudio(); selectTool(b.dataset.tool); $('#menu').classList.remove('on'); });
+  b.addEventListener('click', () => {
+    initAudio();
+    $('#menu').classList.remove('on');
+    if (b.dataset.tool === 'place') { openBuildSheet(); return; }
+    selectTool(b.dataset.tool);
+  });
+});
+$('#foodChip').addEventListener('click', () => { initAudio(); openCitySheet('supply'); });
+$('#foodChip').addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCitySheet('supply'); }
+});
+$('#flowChip').addEventListener('click', () => { initAudio(); openCitySheet('services'); });
+$('#mBuild').addEventListener('click', () => {
+  initAudio();
+  const m = MISSIONS[S.missionIndex];
+  if (m && m.buildKind) openBuildSheet(m.buildKind);
+  else openCitySheet('supply');
+});
+$('#placeDone').addEventListener('click', endPlacement);
+$('#supplyClose').addEventListener('click', () => setSupplyOverlay(false));
+document.querySelectorAll('.ctabs button').forEach(b => {
+  b.addEventListener('click', () => {
+    cityTab = b.dataset.tab;
+    document.querySelectorAll('.ctabs button').forEach(x => x.classList.toggle('sel', x === b));
+    renderCityContent();
+  });
+});
+$('#cityContent').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.goto) { closeSheet('citySheet'); openBuildSheet(b.dataset.goto); }
+  else if (b.dataset.overlay) { closeSheet('citySheet'); setSupplyOverlay(true); }
+});
+$('#cityContent').addEventListener('input', e => {
+  if (e.target.id !== 'taxSlider') return;
+  S.taxRate = Number(e.target.value);
+  const el = $('#taxVal');
+  if (el) el.textContent = S.taxRate + ' %';
+});
+$('#cityContent').addEventListener('change', e => {
+  if (e.target.id !== 'taxSlider') return;
+  updateHappiness();
+  updateHud();
+  renderCityContent();
+  saveGame();
 });
 document.querySelectorAll('.tbtn').forEach(b => {
   b.addEventListener('click', () => {
@@ -2709,7 +3981,7 @@ $('#playBtn').addEventListener('click', () => {
   setSpeed(1);
   resize();
   updateHud();
-  toast('À toi de jouer', 'Glisse le doigt pour tracer ta première route.');
+  toast('À toi de jouer', 'Trace une route, puis bâtis une ferme pour nourrir la ville.');
   sfx('level');
   saveGame();
 });
@@ -2735,6 +4007,8 @@ $('#menu').addEventListener('click', e => {
   $('#menu').classList.remove('on');
   if (act === 'help') openHelp();
   else if (act === 'recenter') recenter();
+  else if (act === 'city') openCitySheet('supply');
+  else if (act === 'overlay') setSupplyOverlay(!S.overlaySupply);
   else if (act === 'sound') {
     muted = !muted;
     try { localStorage.setItem(SOUND_KEY, muted ? '0' : '1'); } catch (err) {}
@@ -2748,6 +4022,7 @@ document.querySelectorAll('[data-close]').forEach(b => {
 $('#confirmNew').addEventListener('click', () => startNewCity());
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
+    if (currentTool === 'place') endPlacement();
     $('#menu').classList.remove('on');
     document.querySelectorAll('.sheet.on').forEach(el => el.classList.remove('on'));
     if (S && S.started) uiPause = false;
@@ -2757,6 +4032,7 @@ document.addEventListener('keydown', e => {
   if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   const tools = { '1': 'route', '2': 'bridge', '3': 'via', '4': 'bulldoze' };
   if (tools[e.key]) selectTool(tools[e.key]);
+  else if (e.key === '5') openBuildSheet();
   else if (e.key === ' ') { e.preventDefault(); setSpeed(S.speed === 0 ? 1 : 0); }
   else if (e.key === 'h' || e.key === 'H') openHelp();
   else if (e.key === 'r' || e.key === 'R') recenter();
@@ -2799,6 +4075,35 @@ window.__trafic = {
     const p = findPath(y1 * W + x1, y2 * W + x2);
     return p ? { len: p.length, via: p.filter(n => n >= N).length, seq: p.map(n => n >= N ? 'v' : 'g').join('') } : null;
   },
+  place(kind, x, y) {
+    return placePlayerBuilding(y * W + x, kind);
+  },
+  logistics() {
+    return {
+      foodFactor: Math.round(S.foodFactor * 100),
+      foodStock: Math.round(S.foodStock),
+      warehouseStock: Math.round(S.warehouseStock),
+      farmStock: Math.round(S.farmStock),
+      shops: S.shops.length,
+      farms: S.farms.length,
+      warehouses: S.warehouses.length,
+      clinics: S.clinics.length,
+      schools: S.schools.length,
+      parks: S.parks.length,
+      deliveries: S.activeDeliveries,
+      delivered: Math.round(S.deliveredToShops),
+      lost: Math.round(S.lostDeliveries),
+      happiness: Math.round(S.happiness * 100),
+      health: Math.round(S.healthCoverage * 100),
+      education: Math.round(S.eduCoverage * 100),
+      uncovered: Math.round(S.uncoveredPop),
+      demand: +S.foodDemand.toFixed(2),
+      maintenance: +S.maintenance.toFixed(2),
+      mission: S.missionIndex,
+      rush: +S.rush.toFixed(2)
+    };
+  },
+  truckCount() { return S.cars.filter(c => c.delivery).length; },
   cellScreen(x, y) {
     return { x: cam.ox + (x + 0.5) * cam.scale, y: cam.oy + (y + 0.5) * cam.scale };
   },
